@@ -19,3 +19,4 @@ import Erdos128.Window.PartA1
 import Erdos128.Window.PartA2
 import Erdos128.Window.Main
 import Erdos128.Window.Statements
+import Erdos128.Vega.Main

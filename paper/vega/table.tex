@@ -1,0 +1,22 @@
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\hline
+$256\,h$ & leaves & halves and rotations & theorems & files & size (MB) & time (s)\\ \hline
+$0$--$64$ & 103 & 698 & 3 & 1 & 0.6 & 8\\
+$64$--$102$ & 4\,659 & 24\,646 & 146 & 18 & 24.7 & 200\\
+$102$--$128$ & 5\,928 & 33\,877 & 203 & 25 & 34.2 & 309\\
+$128$--$154$ & 1\,390 & 7\,324 & 42 & 6 & 7.4 & 58\\
+$154$--$179$ & 613 & 2\,846 & 38 & 2 & 2.8 & 21\\
+$179$--$192$ & 666 & 2\,769 & 40 & 2 & 2.5 & 22\\
+$192$--$205$ & 402 & 1\,886 & 28 & 2 & 1.8 & 16\\
+$205$--$218$ & 231 & 1\,151 & 11 & 1 & 1.2 & 11\\
+$218$--$256$ & 23 & 129 & 1 & 1 & 0.1 & 5\\
+\hline
+all & 14\,015 & 75\,326 & 512 & 58 & 75.2 & 650\\
+\hline
+\end{tabular}
+\par\medskip\caption{The certificates. A rule that is used in several subtrees is counted for each of them. The time is the time for the verification by Lean
+on one laptop, summed over the files. The size and the time include the nine
+short files that join the subtrees, which are not counted in the column ``files''.}\label{tab:data}
+\end{table}

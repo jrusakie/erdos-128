@@ -1,0 +1,401 @@
+\section{The rotation inequality}\label{sec:rotation}
+
+In this section $G$ is the pullback of the line model $\Lambda$ along a map $f\colon V\to V(\Lambda)$, and $\mu$ is a
+probability measure on $V$. We use the notation $V_u$, $\xi_c$, $\eta_c$, $p$, $q$ of \eqref{eq:names} and the numbers $H$ and
+$D$ of \eqref{eq:HD}. The normalisation of Lemma~\ref{lem:normal} is not needed here.
+
+% Lean: Erdos128.Vega.rotation_row (lean/Erdos128/Vega/Rotation.lean); the statement is Erdos128.Vega.RotationRow
+% (lean/Erdos128/Vega/Interface.lean)
+\begin{theorem}[Rotation inequality]\label{thm:rotation}
+Assume \eqref{eq:H}, and let $l$ be a real number with
+\begin{equation}\label{eq:lcond}
+ \tfrac1{10}\le l<\tfrac15\qquad\text{and}\qquad H+pq\le2l\bigl(\tfrac15-l\bigr).
+\end{equation}
+Then
+\begin{equation}\label{eq:rotation}
+ \frac15+\frac3{10}(p+q)\le E(V)+\frac12(p+q)^2+\frac12D+\frac1{2l}H+\Bigl(\frac1l-1\Bigr)pq .
+\end{equation}
+\end{theorem}
+
+The number $H+pq$ is the weight of the edges that meet $V_x\cup V_y$. As $2l(\frac15-l)\le\frac1{50}$, the theorem is empty if
+$H+pq>\frac1{50}$. The function $2l(\frac15-l)$ is symmetric about $l=\frac1{10}$ and the right-hand side of \eqref{eq:rotation}
+does not increase with $l$, so values $l<\frac1{10}$ would give nothing more.
+
+% Lean: not formalised as a separate statement, and not used
+\begin{remark}\label{rem:andrasfai}
+If $f$ maps $V$ to the border, then $H=D=p=q=0$, and \eqref{eq:rotation} with $l=\frac1{10}$ says that $E(V)\ge\frac15$. This
+contradicts Proposition~\ref{prop:density}. So, with the argument of Proposition~\ref{prop:reduction}, every graph that has a
+homomorphism to an Andr\'asfai graph has a sparse half. This is~\cite[Theorem~1.2]{BMRS}.
+\end{remark}
+
+\subsection*{The idea}
+Suppose first that there are no centres. We arrange the sets $V_u$ on a circle in such a way that sets that are close to each
+other on the circle are not adjacent. Consider a fractional half that is an arc, that is, a set of consecutive items of total
+mass $\half$. An edge inside the arc joins two items that are far from each other. So only the items in an initial segment of
+the arc have neighbours later in the arc. Let the next arc start where this initial segment ends, and continue in this way. The
+starting points finally run through a cycle. The initial segments of the arcs in this cycle tile the circle, possibly several
+times, and the sum of the inequalities $E(\text{arc})>\frac1{50}$ for these arcs telescopes. If $\delta$ is the mass of an
+initial segment, then the inequality for its arc contains the terms $-\half\delta^2$ and $\frac1{50}$, and we use
+$\frac1{50}+\half\delta^2\ge\frac15\delta$ to compare them with a term that is additive over the segments. In
+the end only one quantity remains that depends on the arrangement. It is the weight of the pairs of items that are close to
+each other. If all nonadjacent pairs are close on the circle, then this quantity can be expressed by $E(V)$.
+
+The two centres do not fit into such an arrangement. We put both of them into every half. Then each arc has to pay in
+addition for the edges at the centres. This cost is paid once for every arc and not in proportion to the mass of its initial
+segment, so we have to control the number of arcs in one turn. This is the role of the parameter $l$: arcs with $\delta\ge l$ are
+not too many, and for arcs with $\delta<l$ we charge only the share $\delta/l$ of the cost, which is proportional to $\delta$. The
+surplus $\half(\delta-\frac15)^2$ in the inequality above is large enough to compensate for the remaining share $1-\delta/l$.
+
+\subsection{The circle}
+Only finitely many border vertices of $\Lambda$ are values of $f$. A translation of $\Lambda$ by a multiple of $3$ fixes the
+hexagon and the centres, and it does not change any term of the theorem. So we may assume that there is an integer $M\ge1$ such
+that every border vertex of the form $f(v)$ is one of $J_0,\dots,J_{M-1}$. Let
+\[
+ L=M+2,\qquad T=6L,\qquad \Lambda_M=\{J_0,\dots,J_{M-1}\}\cup\{x_0,x_1,x_2,y_0,y_1,y_2\} .
+\]
+The vertices of $\Lambda_M$ are arranged in a periodic sequence of \emph{positions} $0,1,2,\dots$, which is divided into
+\emph{blocks} of length $L$. The position $i=bL+j$ with $0\le j<L$ is the place $j$ of the block $b$. It carries at most one
+vertex, according to the following rules.
+% Lean: Erdos128.Vega.RotAtB and RotAt, private (lean/Erdos128/Vega/Rotation.lean)
+\begin{itemize}
+\item If $j<M$ and $j\equiv b\pmod3$, then the position carries $J_j$. If $j<M$ and $j\not\equiv b\pmod 3$, it is vacant.
+\item The last two places $M$ and $M+1$ of the block carry the two hexagon vertices of colour $b+2$. The order is
+$x_{b+2},y_{b+2}$ if $b$ is even, and $y_{b+2},x_{b+2}$ if $b$ is odd.
+\end{itemize}
+So the block $b$ contains the border vertices of colour $b$, in their natural order, and then two hexagon vertices of colour
+$b+2$. The arrangement has period $T$, that is, six blocks:
+\[
+\begin{array}{r|cccccc}
+\text{block} & 0&1&2&3&4&5\\ \hline
+\text{places }0,\dots,M-1 & J^{(0)}&J^{(1)}&J^{(2)}&J^{(0)}&J^{(1)}&J^{(2)}\\
+\text{place }M & x_2&y_0&x_1&y_2&x_0&y_1\\
+\text{place }M+1 & y_2&x_0&y_1&x_2&y_0&x_1
+\end{array}
+\]
+where $J^{(c)}$ stands for the border vertices of colour $c$. The order of the two hexagon vertices alternates, so that the
+last vertex of a block and the hexagon vertex at place $M$ of the next block have the same letter.
+
+% Lean: (a) Erdos128.Vega.rot_at_near; (b) rot_at_far, rot_at_exists, rot_sum_E_le; (c) rot_at_add, rot_sum_E; all private
+% (lean/Erdos128/Vega/Rotation.lean)
+\begin{lemma}\label{lem:circle}
+The arrangement has the following properties.
+\begin{enumerate}[label=(\alph*)]
+\item If $i\le i'<i+L$, then the vertices carried by the positions $i$ and $i'$ (if there are any) are not adjacent in
+$\Lambda$.
+\item Two different positions that carry the same vertex have distance at least $3L-1$. Every vertex of $\Lambda_M$ is carried
+by at least one of any $3L+1$ consecutive positions.
+\item The positions $i$ and $i+T$ carry the same vertex or are both vacant, and every vertex of $\Lambda_M$ is carried by
+exactly two of the positions $0,\dots,T-1$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Either $i$ and $i'$ lie in the same block, or $i'$ lies in the next block at a smaller place than $i$. The vertices of one
+block are pairwise nonadjacent: the border vertices have the same colour $b$, and the hexagon vertices have the colour
+$b+2\ne b$ and are not adjacent to each other. Now let $i$ be in the block $b$ and $i'$ in the block $b+1$, at a smaller place.
+
+If the two positions carry border vertices $J_j$ and $J_{j'}$, then $j'<j$ and $j\equiv b\equiv(b+1)+2\equiv j'+2$, so they are
+not adjacent. If $i$ carries a hexagon vertex and $i'$ a border vertex, then their colours are $b+2$ and $b+1$, so they are not
+adjacent. If $i'$ carries a hexagon vertex, then its place is $M$ and $i$ is at the place $M+1$, because the place of $i'$ is
+smaller. So the two vertices are hexagon vertices with the same letter, and they are not adjacent.
+
+(b), (c) The vertex $J_j$ is carried by the place $j$ of the blocks $b\equiv j\pmod 3$, so consecutive occurrences have
+distance $3L$. A hexagon vertex of colour $c$ occurs exactly once in every block $b$ with $b+2\equiv c\pmod3$, alternately at
+the places $M$ and $M+1$, so the distances between consecutive occurrences are alternately $3L+1$ and $3L-1$. Every vertex of
+$\Lambda_M$ occurs in one of the blocks $0,1,2$. This proves (b), and (c) follows from the definition.
+\end{proof}
+
+By Lemma~\ref{lem:circle}(a) vertices at distance less than $L$ on the circle are not adjacent. We need a converse: vertices
+that are not adjacent are close to each other, and this happens twice in every period. This is not quite true for two hexagon
+vertices with the same letter. They are the reason for the term $D$ in the theorem.
+
+For $u,u'\in\Lambda_M$ let $N(u,u')$ be the number of pairs $(i,k)$ of positions with
+\[
+ 0\le i<T,\qquad i<k<i+L,\qquad i\text{ carries }u,\qquad k\text{ carries }u' .
+\]
+If $u=u'$, we add to this number $\half$ for every position $i\in[0,T)$ that carries $u$.
+
+% Lean: Erdos128.Vega.rot_pair, private (lean/Erdos128/Vega/Rotation.lean); N(u,u') is rotCnt
+\begin{lemma}\label{lem:pairs}
+Let $u,u'\in\Lambda_M$ be vertices that are not adjacent in $\Lambda$; the case $u=u'$ is allowed. If $u$ and $u'$ are two
+different hexagon vertices with the same letter, then $N(u,u')+N(u',u)\ge1$. In all other cases $N(u,u')+N(u',u)\ge2$.
+\end{lemma}
+\begin{proof}
+If $u=u'$, then $N(u,u)\ge2\cdot\half=1$ by Lemma~\ref{lem:circle}(c), and the sum is $2N(u,u)\ge2$. The other cases are the
+following. In each of them we use that one period contains exactly two blocks $b$ of a given residue modulo $3$, and that these
+two blocks have different parity.
+
+\emph{Border vertices $J_j,J_k$ of the same colour, $j<k$.} They occur in the same two blocks of a period, $J_j$ before $J_k$. So
+$N(J_j,J_k)\ge2$.
+
+\emph{Border vertices $J_j,J_k$ of different colours, $j<k$.} As they are not adjacent, $k\equiv j+2$, that is, $j\equiv k+1$.
+If the block $b$ contains $J_k$, then the block $b+1$ contains $J_j$, and the distance of the two positions is $L+j-k<L$. So
+$N(J_k,J_j)\ge2$.
+
+\emph{A border vertex $J_j$ and a hexagon vertex $z$ of colour $c$.} As they are not adjacent, $c\equiv j+2$ or $c\equiv j+1$. In
+the first case $z$ occurs in the same blocks as $J_j$, after $J_j$, and $N(J_j,z)\ge2$. In the second case $z$ occurs in the
+blocks $b$ with $b+2\equiv j+1$. Then $b+1\equiv j$, so $J_j$ occurs in the next block, at a smaller place than $z$. Their
+distance is less than $L$, and $N(z,J_j)\ge2$.
+
+\emph{The hexagon vertices $x_c$ and $y_c$.} They occur next to each other in two blocks of a period, once in each order. So
+$N(x_c,y_c)\ge1$ and $N(y_c,x_c)\ge1$.
+
+\emph{Two hexagon vertices of different colours that are not adjacent.} They have the same letter, and we may call them $x_c$
+and $x_{c+1}$, or $y_c$ and $y_{c+1}$. One of the two blocks of a period with $b+2\equiv c$ is odd and one is even. The odd one
+ends with $x_c$, and the next block has $x_{c+1}$ at the place $M$; the even one ends with $y_c$, and the next block has
+$y_{c+1}$ at the place $M$. In both cases the distance is $L-1$. So $N(x_c,x_{c+1})\ge1$ and $N(y_c,y_{c+1})\ge1$.
+\end{proof}
+
+\subsection{Arcs}
+Let $F_i=V_u$ if the position $i$ carries the vertex $u$, and $F_i=\emptyset$ if $i$ is vacant. Put
+% Lean: omega_i is Erdos128.Vega.rotW, Omega_n is Erdos128.Vega.pS (rotW ...)
+\[
+ \omega_i=\mass{F_i},\qquad \Omega_n=\omega_0+\omega_1+\dots+\omega_{n-1}.
+\]
+Then $\Omega_0\le\Omega_1\le\cdots$, and $\Omega_{n+T}=\Omega_n+\Omega_T$. Every $v\in V$ with $f(v)\notin\{x,y\}$ lies in exactly
+two of the sets $F_0,\dots,F_{T-1}$ by Lemma~\ref{lem:circle}(c), so
+% Lean: Erdos128.Vega.rot_pS_period
+\begin{equation}\label{eq:period}
+ \Omega_T=2(1-p-q).
+\end{equation}
+
+% Lean: Erdos128.Vega.rot_window, private (lean/Erdos128/Vega/Rotation.lean)
+\begin{lemma}\label{lem:window}
+Assume \eqref{eq:H}. Then $\Omega_{a+3L-1}\ge\Omega_a+\frac35-p-q$ for every integer $a\ge0$.
+\end{lemma}
+\begin{proof}
+Let $I$ be the set of all $v\in V$ with $f(v)\in\Lambda_M$ that lie in none of the sets $F_i$ with $a\le i<a+3L-1$. By
+Lemma~\ref{lem:circle}(b) every vertex of $\Lambda_M$ is carried by a position in $[a,a+3L]$. So $I$ is contained in
+$F_{a+3L-1}\cup F_{a+3L}$, and this set is independent by Lemma~\ref{lem:circle}(a). By Proposition~\ref{prop:independent},
+$\mass I<\frac25$. The sets $F_i$ with $a\le i<a+3L-1$ cover all other vertices that are not mapped to a centre. So their total
+mass is at least $1-p-q-\frac25$.
+\end{proof}
+
+Let
+\[
+ K=\half-p-q .
+\]
+A half that contains both centres needs the mass $K$ from the circle. We take this mass from the positions $a,a+1,\dots$ in this
+order. The last position that is used may be used only in part. For a position $i$ let
+% Lean: kappa_i is Erdos128.Vega.rotK
+\[
+ \kappa_i=
+ \begin{cases}
+  p&\text{if }i\text{ carries one of }x_0,x_1,x_2,\\
+  q&\text{if }i\text{ carries one of }y_0,y_1,y_2,\\
+  0&\text{otherwise.}
+ \end{cases}
+\]
+As $x$ is adjacent to all $x_c$ and to no $y_c$ or $J_j$, and similarly for $y$, the weight of the edges between $V_x\cup V_y$
+and $F_i$ is $\kappa_i\omega_i$. For $a\ge0$ let
+\begin{equation}\label{eq:C}
+ C(a)=\sum_{\substack{a\le i<a+T\\ \Omega_i<\Omega_a+K}}\kappa_i\omega_i .
+\end{equation}
+The condition $\Omega_i<\Omega_a+K$ says that the arc that starts at $a$ uses at least a part of the position $i$, if this
+position has positive mass.
+
+% Lean: (a) Erdos128.Vega.rot_extra; (b) Erdos128.Vega.rot_cost, with the general form Erdos128.Vega.rot_arc; all private
+% (lean/Erdos128/Vega/Rotation.lean)
+\begin{lemma}\label{lem:arc}
+Assume \eqref{eq:H} and $p+q\le\half$. For every integer $a\ge0$ we have
+\begin{enumerate}[label=(\alph*)]
+\item $C(a)\le H$, and
+\item $\displaystyle\frac1{50}<\sum_{i=a}^{a+T-1}\omega_i\bigl(\Omega_a+K-\Omega_{i+L}\bigr)^++C(a)+pq$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Let $t=\Omega_a+K$ and $n=a+3L-1<a+T$. By Lemma~\ref{lem:window}, $\Omega_n\ge t$. So all positions $i\ge a$ with $\Omega_i<t$
+satisfy $i<n$. By Lemma~\ref{lem:circle}(b) every vertex of $\Lambda_M$ is carried by at most one position in $[a,n)$. This
+gives
+\[
+ C(a)\le\sum_{a\le i<n}\kappa_i\omega_i\le p(\xi_0+\xi_1+\xi_2)+q(\eta_0+\eta_1+\eta_2)=H .
+\]
+
+(b) Let $m_i=\min(\Omega_{i+1},t)-\min(\Omega_i,t)$. This is the mass that the arc takes from the position $i$. We have
+$0\le m_i\le\omega_i$, and $m_i=0$ if $\Omega_i\ge t$. As $\Omega_n\ge t$, for $a\le s\le n$ the sum telescopes to
+\begin{equation}\label{eq:msum}
+ \sum_{s\le i<n}m_i=t-\min(\Omega_s,t)=(t-\Omega_s)^+ ,
+\end{equation}
+and for $s=a$ this is $K$. Consider the function
+\[
+ g=V_x+V_y+\sum_{\substack{a\le i<n\\ \omega_i>0}}\frac{m_i}{\omega_i}F_i .
+\]
+The sets $V_x$, $V_y$ and $F_i$ $(a\le i<n)$ are pairwise disjoint, so $g$ has values in $[0,1]$, and $\mass g=p+q+K=\half$. So
+$g$ is a fractional half, and $E(g)>\frac1{50}$ by \eqref{eq:H}.
+
+We bound $E(g)$ from above. The edges between the centres have weight $pq$. The edges between $V_x\cup V_y$ and the arc
+contribute $\sum_{a\le i<n}\frac{m_i}{\omega_i}\kappa_i\omega_i=\sum_{a\le i<n}\kappa_im_i\le C(a)$. It remains to consider the
+edges inside the arc. The sets $F_i$ are independent, and by Lemma~\ref{lem:circle}(a) there are no edges between $F_i$ and $F_k$
+if $i<k<i+L$. If $k\ge i+L$, the edges between $F_i$ and $F_k$ contribute at most $m_im_k$ by \eqref{eq:trivial}. So by
+\eqref{eq:msum} the edges inside the arc contribute at most
+\[
+ \sum_{a\le i<n}m_i\sum_{i+L\le k<n}m_k\le\sum_{a\le i<n}\omega_i(t-\Omega_{i+L})^+ ;
+\]
+if $i+L\ge n$, the inner sum on the left is empty. The terms with $n\le i<a+T$ that are added in (b) are not negative.
+\end{proof}
+
+\subsection{The telescoping sum}
+The next lemma is a statement on sequences of real numbers. It does not refer to graphs.
+
+% Lean: Erdos128.Vega.rotation_seq (lean/Erdos128/Vega/Sequence.lean); gamma_i is rotG, psi_i is rotPsi, Phi is rotPhi
+\begin{lemma}[Rotation lemma]\label{lem:sequence}
+Let $L,T\ge1$ be integers, and let $(\omega_i)_{i\ge0}$ and $(\kappa_i)_{i\ge0}$ be sequences of nonnegative numbers with period
+$T$. Let $\Omega_n=\sum_{i<n}\omega_i$, and let $l\ge\frac1{10}$, $r\ge0$ and $0\le K\le\Omega_T$. Define $C(a)$ by \eqref{eq:C}, and
+suppose that for every integer $a\ge0$
+\begin{gather}
+ C(a)+r\le2l\bigl(\tfrac15-l\bigr),\label{eq:seqE}\\
+ \frac1{50}<\sum_{i=a}^{a+T-1}\omega_i\bigl(\Omega_a+K-\Omega_{i+L}\bigr)^++C(a)+r .\label{eq:seqcost}
+\end{gather}
+Let
+\begin{equation}\label{eq:gamma}
+ \gamma_i=\tfrac12\omega_i^2+\omega_i\bigl(\Omega_{i+L}-\Omega_{i+1}\bigr).
+\end{equation}
+Then
+\[
+ \sum_{i=0}^{T-1}\gamma_i<\Bigl(K-\frac15\Bigr)\Omega_T+\Bigl(\frac Kl+1\Bigr)\sum_{i=0}^{T-1}\kappa_i\omega_i+\frac{r\,\Omega_T}l .
+\]
+\end{lemma}
+
+We think of $\omega_i$ as the mass of an item $i$. The items are arranged on a circle with $T$ places, and the arc with starting
+point $a$ consists of the items $a,a+1,\dots$ up to the total mass $K$. So $\gamma_i$ is the weight of the pairs that consist of
+the item $i$ and one of the next $L-1$ items, plus one half of the weight of the pair $(i,i)$.
+
+\begin{proof}
+\emph{Step 1: one arc.} Let $a\ge0$, and let $b\ge a$ be the least integer with $\Omega_{b+L}\ge\Omega_a+K$. We have $b\le a+T$,
+because $\Omega_{a+T+L}\ge\Omega_{a+T}=\Omega_a+\Omega_T\ge\Omega_a+K$. The arc with starting point $b$ is the successor of the
+arc with starting point $a$. Let $\delta=\Omega_b-\Omega_a\ge0$. In the sum in \eqref{eq:seqcost} the terms with $i\ge b$ vanish,
+and for $a\le i<b$ the bracket is positive. As
+\[
+ \Omega_a+K-\Omega_{i+L}=K-(\Omega_{i+L}-\Omega_{i+1})-(\Omega_{i+1}-\Omega_a)
+\]
+and
+\[
+ \sum_{a\le i<b}\omega_i(\Omega_{i+1}-\Omega_a)=\tfrac12\delta^2+\tfrac12\sum_{a\le i<b}\omega_i^2 ,
+\]
+the sum in \eqref{eq:seqcost} is equal to $\sum_{a\le i<b}(K\omega_i-\gamma_i)-\half\delta^2$. So \eqref{eq:seqcost} says that
+$\sum_{a\le i<b}(K\omega_i-\gamma_i)+C(a)+r>\frac1{50}+\half\delta^2$. We subtract $\frac15\delta=\frac15\sum_{a\le i<b}\omega_i$ from
+both sides and get
+\begin{equation}\label{eq:onearc}
+ \sum_{a\le i<b}\Bigl(\bigl(K-\tfrac15\bigr)\omega_i-\gamma_i\Bigr)+C(a)+r>\tfrac12\bigl(\delta-\tfrac15\bigr)^2 .
+\end{equation}
+The first sum is additive when we pass from an arc to its successor. We have to do the same with the cost $C(a)+r$.
+
+\emph{Step 2: a potential.} For $i,a\ge0$ let
+\[
+ \psi_i(a)=
+ \begin{cases}
+  K/l+1&\text{if }i<a,\\
+  (\Omega_a+K-\Omega_i)^+/l&\text{if }i\ge a.
+ \end{cases}
+\]
+This number is meant as a bound for the number of arcs that have met the item $i$ when the starting point has moved to $a$, if
+an arc with $\delta<l$ is counted only with the weight $\delta/l$. As long as $i\ge a$, it is $1/l$ times the mass by which the arc
+extends beyond the beginning of $i$. We show that for $a\le b$ and
+$\delta=\Omega_b-\Omega_a$ we have $\psi_i(a)\le\psi_i(b)$, and
+\begin{equation}\label{eq:psistep}
+ \psi_i(b)-\psi_i(a)\ge\min\bigl(1,\tfrac\delta l\bigr)\qquad\text{if }i\ge a\text{ and }\Omega_i<\Omega_a+K .
+\end{equation}
+If $i<a$, then $\psi_i(a)=\psi_i(b)$. If $i\ge b$, then $\psi_i(a)\le\psi_i(b)$ is clear, and under the assumption of
+\eqref{eq:psistep} the difference is $\delta/l$. If $a\le i<b$, then $\Omega_a\le\Omega_i$, so $\psi_i(a)\le K/l=\psi_i(b)-1$.
+
+For $a\ge0$ let
+\[
+ \Phi(a)=\sum_{i<a}\Bigl(\bigl(K-\tfrac15\bigr)\omega_i-\gamma_i\Bigr)+\sum_{i<3T}\kappa_i\omega_i\psi_i(a)+\frac{r\,\Omega_a}l .
+\]
+Let $0\le a<T$, and let $b$ and $\delta$ be as in Step~1. The items that contribute to $C(a)$ satisfy $a\le i<a+T<3T$. So by
+\eqref{eq:psistep}, \eqref{eq:onearc} and $r\delta/l\ge r\min(1,\delta/l)$,
+\begin{equation}\label{eq:phistep}
+\begin{aligned}
+ \Phi(b)-\Phi(a)&\ge\sum_{a\le i<b}\Bigl(\bigl(K-\tfrac15\bigr)\omega_i-\gamma_i\Bigr)+(C(a)+r)\min\bigl(1,\tfrac\delta l\bigr)\\
+ &>\tfrac12\bigl(\delta-\tfrac15\bigr)^2-(C(a)+r)\bigl(1-\tfrac\delta l\bigr)^+ .
+\end{aligned}
+\end{equation}
+The right-hand side is not negative. This is clear if $\delta\ge l$. If $\delta<l$, then by \eqref{eq:seqE} and the inequality
+$2st\le\half(s+t)^2$,
+\[
+ (C(a)+r)\bigl(1-\tfrac\delta l\bigr)\le2\bigl(\tfrac15-l\bigr)(l-\delta)\le\tfrac12\bigl(\tfrac15-\delta\bigr)^2 .
+\]
+So $\Phi(b)>\Phi(a)$. This is the only place where \eqref{eq:seqE} is used.
+
+\emph{Step 3: one period.} Let
+\[
+ \Delta=\bigl(K-\tfrac15\bigr)\Omega_T-\sum_{i<T}\gamma_i+\Bigl(\frac Kl+1\Bigr)\sum_{i<T}\kappa_i\omega_i+\frac{r\,\Omega_T}l .
+\]
+We show that $\Phi(a+T)\le\Phi(a)+\Delta$ for $0\le a<T$. The sequence $(\gamma_i)$ has period $T$, and
+$\Omega_{a+T}=\Omega_a+\Omega_T$. So the first sum in $\Phi$ increases by $(K-\frac15)\Omega_T-\sum_{i<T}\gamma_i$, and the last
+term by $r\Omega_T/l$. In the second sum of $\Phi(a+T)$ the items $i<T$ have $\psi_i(a+T)=K/l+1$. For the other items we use that
+$\psi_{i+T}(a+T)=\psi_i(a)$. Hence
+\[
+ \sum_{i<3T}\kappa_i\omega_i\psi_i(a+T)=\Bigl(\frac Kl+1\Bigr)\sum_{i<T}\kappa_i\omega_i+\sum_{i<2T}\kappa_i\omega_i\psi_i(a),
+\]
+and the last sum is at most $\sum_{i<3T}\kappa_i\omega_i\psi_i(a)$.
+
+\emph{Step 4: conclusion.} We have to prove that $\Delta>0$. Choose $a\in\{0,\dots,T-1\}$ such that $\Phi(a)$ is maximal, and let
+$b\le a+T$ be as in Step~1. By Step~2, $\Phi(b)>\Phi(a)$, so $b\ge T$. As $0\le b-T\le a<T$, Step~3 and the choice of $a$ give
+\[
+ \Phi(a)<\Phi(b)\le\Phi(b-T)+\Delta\le\Phi(a)+\Delta .
+\]
+So $\Delta>0$.
+\end{proof}
+
+The proof can also be read as follows. The map $a\mapsto b$ of Step~1, taken modulo $T$, has a periodic orbit. If we add
+the inequalities \eqref{eq:phistep} over such an orbit, the left-hand sides telescope, and what remains are the increments of
+$\Phi$ over full periods, which are at most $\Delta$. The choice of a maximum of $\Phi$ replaces the orbit.
+
+\subsection{The pairs that are close to each other}
+We return to the circle and bound the left-hand side of the inequality of Lemma~\ref{lem:sequence} from below.
+
+% Lean: Erdos128.Vega.rot_coverage, with Erdos128.Vega.rot_sum_G for the identity eq:gammasum; private
+% (lean/Erdos128/Vega/Rotation.lean)
+\begin{lemma}[Coverage]\label{lem:coverage}
+For the numbers $\omega_i=\mass{F_i}$ of the circle and for $\gamma_i$ as in \eqref{eq:gamma},
+\[
+ \sum_{i=0}^{T-1}\gamma_i\ge(1-p-q)^2-2E(V)+2H+2pq-D .
+\]
+\end{lemma}
+\begin{proof}
+Let $V^\circ=V\setminus(V_x\cup V_y)$. By definition $\gamma_i=\half\omega_i^2+\omega_i\sum_{i<k<i+L}\omega_k$. If we write each
+$\omega_k=\mass{F_k}$ as a sum over the vertices of $F_k$ and collect the terms that belong to a pair of vertices of $G$, we get
+\begin{equation}\label{eq:gammasum}
+ \sum_{i=0}^{T-1}\gamma_i=\sum_{v,v'\in V^\circ}\mu(v)\mu(v')N\bigl(f(v),f(v')\bigr),
+\end{equation}
+where the sum runs over all ordered pairs, including the pairs with $v=v'$. We add the same sum with $v$ and $v'$ exchanged, and
+we apply Lemma~\ref{lem:pairs} to all pairs with $v\not\sim v'$. For the pairs with $v\sim v'$ we use $N\ge0$. The result is
+\[
+ 2\sum_{i=0}^{T-1}\gamma_i\ge2W-W',
+\]
+where $W$ is the weight of all ordered pairs $(v,v')$ in $V^\circ$ with $v\not\sim v'$, and $W'$ is the weight of all ordered
+pairs for which $f(v)$ and $f(v')$ are different hexagon vertices with the same letter. We have $W'=2D$. The edges of $G$ that
+meet $V_x\cup V_y$ have weight $H+pq$, so the weight of the ordered adjacent pairs in $V^\circ$ is $2(E(V)-H-pq)$. As
+$\mass{V^\circ}=1-p-q$, it follows that $W=(1-p-q)^2-2E(V)+2H+2pq$.
+\end{proof}
+
+\subsection{End of the proof}
+\begin{proof}[Proof of Theorem~\ref{thm:rotation}]
+First we show that $p+q<\half$. The sets $V_x$ and $V_y$ are independent, so $p,q<\frac25$ by
+Proposition~\ref{prop:independent}. Suppose that $p+q\ge\half$. Then $p>\frac1{10}$ and
+\[
+ pq\ge p\bigl(\tfrac12-p\bigr)=\tfrac1{25}+\bigl(p-\tfrac1{10}\bigr)\bigl(\tfrac25-p\bigr)>\tfrac1{25}.
+\]
+But by \eqref{eq:lcond} we have $pq\le2l(\frac15-l)=\frac1{50}-2(l-\frac1{10})^2\le\frac1{50}$, a contradiction.
+
+Now we apply Lemma~\ref{lem:sequence} to the sequences $(\omega_i)$ and $(\kappa_i)$ of the circle, with $K=\half-p-q$ and
+$r=pq$. We have $0\le K\le2(1-p-q)=\Omega_T$. The assumption \eqref{eq:seqE} follows from Lemma~\ref{lem:arc}(a) and
+\eqref{eq:lcond}, and \eqref{eq:seqcost} is Lemma~\ref{lem:arc}(b). By Lemma~\ref{lem:circle}(c),
+% Lean: Erdos128.Vega.rot_sum_K_period
+\[
+ \sum_{i=0}^{T-1}\kappa_i\omega_i=2\bigl(p(\xi_0+\xi_1+\xi_2)+q(\eta_0+\eta_1+\eta_2)\bigr)=2H .
+\]
+Write $s=p+q$. Together with Lemma~\ref{lem:coverage} we get
+\[
+ (1-s)^2-2E(V)+2H+2pq-D<2\Bigl(\frac3{10}-s\Bigr)(1-s)+\Bigl(\frac{1-2s}{2l}+1\Bigr)2H+\frac{2(1-s)pq}l .
+\]
+The terms $2H$ cancel, and
+\[
+ (1-s)^2-2\bigl(\tfrac3{10}-s\bigr)(1-s)=(1-s)\bigl(\tfrac25+s\bigr)=\tfrac25+\tfrac35s-s^2 .
+\]
+Therefore
+\[
+ \frac25+\frac35s<2E(V)+s^2+D+\frac{(1-2s)H}l+\frac{2(1-s)pq}l-2pq .
+\]
+As $s$, $H$ and $pq$ are not negative, we may replace $1-2s$ and $1-s$ by $1$. We divide by $2$ and obtain \eqref{eq:rotation}.
+\end{proof}

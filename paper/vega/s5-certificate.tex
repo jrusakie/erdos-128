@@ -1,0 +1,211 @@
+\section{The system has no solution}\label{sec:certificate}
+
+% Lean: Erdos128.Vega.not_P2 (lean/Erdos128/Vega/Finite.lean)
+\begin{theorem}\label{thm:nosolution}
+The system \ref{S:mass}--\ref{S:rot} has no solution in real numbers.
+\end{theorem}
+
+The proof is a computer proof. The set of all vectors of masses is divided into $14\,015$ polytopes. For each
+polytope we give finitely many inequalities that hold for every solution of the system in this polytope, and a nonnegative
+combination of them that is absurd. The certificate was found with floating-point arithmetic, but it consists of integers,
+and it is checked with integers. In this section we describe what is checked and why this is sufficient. The checker, the proof that
+it accepts only valid certificates, and the certificates themselves are part of the Lean development, and the checker is run by the
+kernel of Lean.
+
+\subsection{Forms}
+By \ref{S:bal} we have $\beta_2=\alpha_0+\alpha_1+\alpha_2-\beta_0-\beta_1$. So the fourteen masses are linear forms, with
+integer coefficients, in the thirteen variables
+\[
+ v=(\alpha_0,\alpha_1,\alpha_2,\beta_0,\beta_1,\xi_0,\xi_1,\xi_2,\eta_0,\eta_1,\eta_2,p,q).
+\]
+In this section a \emph{linear form} is a linear combination of these variables with integer coefficients, and a
+\emph{quadratic form} is a combination, with integer coefficients, of the $91$ products $v_iv_j$ and of the six edge masses
+$\sigma_c,\tau_c$. By \ref{S:mass}, the variables and the edge masses are nonnegative at every solution. So a form is
+nonnegative at every solution if all its coefficients are nonnegative.
+
+Let $T=\sum_{k=0}^{13}w_k$. This is a linear form, and $T=1$ at every solution. We use it to make all inequalities
+homogeneous. For example, \ref{S:dens} becomes $0.198\,T^2-\mathcal E(\mathbf 1)\ge0$.
+
+Let $\mathcal L$ be a list of linear forms. We say that a linear form $F$ is \emph{certified} by $\mathcal L$ if there are integers
+$d\ge1$ and $y_L\ge0$ $(L\in\mathcal L)$ such that all coefficients of
+\[
+ d\,F-\sum_{L\in\mathcal L}y_LL
+\]
+are nonnegative. Then $F$ is nonnegative at every solution at which all forms in $\mathcal L$ are nonnegative.
+
+\subsection{Halves of a node}
+The next lemma turns the family \ref{S:half} into quadratic inequalities. For an undecided pair \eqref{eq:undecided} of classes with
+the numbers $k,l$ we write $\varepsilon_{kl}$ for its edge mass, which is one of $\sigma_0,\dots,\tau_2$.
+
+% Lean: Erdos128.Vega.half_real (lean/Erdos128/Vega/Half.lean)
+\begin{lemma}\label{lem:halfrow}
+Consider a solution of the system. Let $S>0$, let $0\le\phi_k\le S$ and $0\le M_k\le\phi_kw_k$ for $0\le k\le13$, and suppose that
+$2\sum_kM_k\ge S$. For $0\le k\le5$ let $a_k\ge0$ with $a_kw_k\le M_k$. For every undecided pair let $P_{kl}$ be one of the two
+numbers
+\begin{equation}\label{eq:twobounds}
+ \phi_k\phi_l\,\varepsilon_{kl}\qquad\text{and}\qquad M_kM_l+a_ka_l\,(\varepsilon_{kl}-w_kw_l).
+\end{equation}
+Then
+\begin{equation}\label{eq:halfrow}
+ 25\Bigl(\sum_{\{k,l\}\text{ certain}}M_kM_l+\sum_{\{k,l\}\text{ undecided}}P_{kl}\Bigr)-2\Bigl(\sum_{k=0}^{13}M_k\Bigr)^2\ge0 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $\theta_k=M_k/(Sw_k)$ if $w_k>0$, and $\theta_k=0$ if $w_k=0$. Then $0\le\theta_k\le1$, and $S\theta_kw_k=M_k$ for every $k$. So
+$\sum_k\theta_kw_k\ge\half$, and \ref{S:half} says that $25\,S^2\mathcal E(\theta)\ge2(\sum_kM_k)^2$. In $S^2\mathcal E(\theta)$ a
+certain pair contributes $M_kM_l$ and an undecided pair contributes $S^2\theta_k\theta_l\varepsilon_{kl}$. It remains to show
+that $S^2\theta_k\theta_l\varepsilon_{kl}\le P_{kl}$.
+
+If $w_k=0$ or $w_l=0$, then $\varepsilon_{kl}=0$ by \ref{S:mass} and $M_kM_l=0$, so both sides are $0$. Otherwise
+$a_k\le S\theta_k\le\phi_k$ and $a_l\le S\theta_l\le\phi_l$. For the first number in \eqref{eq:twobounds} the claim follows from
+$\varepsilon_{kl}\ge0$. For the second one we write
+\[
+ S^2\theta_k\theta_l\varepsilon_{kl}=M_kM_l+(S\theta_k)(S\theta_l)(\varepsilon_{kl}-w_kw_l)
+\]
+and use that $\varepsilon_{kl}-w_kw_l\le0$.
+\end{proof}
+
+In the applications $S$, $\phi_k$ and $a_k$ are integers and the $M_k$ are linear forms. So the left-hand side of
+\eqref{eq:halfrow} is a quadratic form. The fraction $\theta_k$ of the class $k$ that is taken into the half is not constant on
+the polytope; only the mass that is taken is a linear function of the masses. The first bound in \eqref{eq:twobounds} is exact
+if $\theta_k$ and $\theta_l$ are constant. The second bound is exact if $\varepsilon_{kl}=w_kw_l$. If $a_k=0$ or $a_l=0$, it is
+the trivial bound for the edges between the two parts.
+
+\subsection{The rules}\label{sec:rules}
+A \emph{node} is a pair $(\mathcal L,\mathcal Q)$ of a finite list of linear forms and a finite list of quadratic forms. A
+solution of the system \emph{belongs} to the node if all forms in both lists are nonnegative at the solution.
+
+\subsubsection*{The root}
+% Lean: Erdos128.Vega.root_T and root_R (lean/Erdos128/Vega/Root.lean); the forms are Chk.base and Chk.baseRows (Check.lean)
+The list $\mathcal L$ of the root has $41$ forms: the fourteen masses $w_k$, the form $T$, the $23$ forms
+$\frac25T-\sum_{k\in S}w_k$ for the maximal independent sets $S$ of the class graph, and the three differences in
+\ref{S:norm}. The list $\mathcal Q$ of the root has $16$ forms: the six differences $w_kw_l-\varepsilon_{kl}$ of \ref{S:mass}, the two
+inequalities \ref{S:mantel}, the six inequalities \ref{S:deg}, the inequality \ref{S:dens}, and the form
+\begin{equation}\label{eq:rotroot}
+ 20\,\mathcal E(\mathbf1)+10\bigl((p+q)^2+D\bigr)+165\,H+180\,pq-4\,T^2-6\,(p+q)\,T .
+\end{equation}
+All forms are multiplied by positive integers, so that their coefficients are integers. All solutions belong to the root. For
+\eqref{eq:rotroot} this is seen as follows. If $H+pq\le\frac1{50}$, then \ref{S:rot} with $l=\frac1{10}$, multiplied by $20$,
+gives \eqref{eq:rotroot} with $100H$ in place of $165H$. If $H+pq>\frac1{50}$, we use that $\mathcal E(\mathbf 1)\ge\frac2{25}$, which
+is \ref{S:half} with $\theta=\half\mathbf 1$. Then \eqref{eq:rotroot} is at least
+\[
+ \tfrac85+10(p+q)^2+\tfrac{165}{50}-4-6(p+q)=10\bigl(p+q-\tfrac3{10}\bigr)^2\ge0 .
+\]
+
+\subsubsection*{Splitting}
+From a node and a linear form $F$ we get two new nodes by adding $F$, respectively $-F$, to $\mathcal L$. Every solution that
+belongs to the node belongs to one of the two new nodes.
+
+\subsubsection*{Halves}
+% Lean: Erdos128.Vega.rule_sound (lean/Erdos128/Vega/Half.lean)
+Let integers $S,\phi_k,a_k$ and linear forms $M_k$ be given with $S\ge1$, $0\le\phi_k\le S$ and $a_k\ge0$ such that the forms
+\[
+ M_k,\quad\phi_kw_k-M_k\quad(0\le k\le13),\qquad M_k-a_kw_k\quad(0\le k\le5),\qquad2\sum_{k=0}^{13}M_k-S\,T
+\]
+are certified by $\mathcal L$, and let a choice between the two numbers \eqref{eq:twobounds} be given for every undecided pair. Then we may
+add the left-hand side of \eqref{eq:halfrow} to $\mathcal Q$. By Lemma~\ref{lem:halfrow} every solution that belongs to the node
+belongs to the new node.
+
+\subsubsection*{Rotation}
+% Lean: Erdos128.Vega.rot_sound (lean/Erdos128/Vega/Root.lean)
+Let $l$ be one of the numbers $\frac{100}{1000},\frac{101}{1000},\dots,\frac{199}{1000}$. Suppose that there are integers $d\ge1$ and $y_{LL'}\ge0$
+such that all coefficients of the quadratic form
+\[
+ d\cdot10^6\Bigl(2l\bigl(\tfrac15-l\bigr)T^2-H-pq\Bigr)-\sum_{L,L'\in\mathcal L}y_{LL'}LL'
+\]
+are nonnegative. Then we may add to $\mathcal Q$ the inequality in \ref{S:rot} for this $l$, made homogeneous.
+
+\subsubsection*{Contradiction}
+% Lean: Erdos128.Vega.leaf_sound (lean/Erdos128/Vega/Combine.lean)
+A node is a \emph{contradiction} if there are nonnegative integers $y_{LL'}$, $z_Q$, $u_i$ and linear forms $q_i$ such that all
+coefficients of the quadratic form
+\[
+ T^2+\sum_{L,L'\in\mathcal L}y_{LL'}LL'+\sum_{Q\in\mathcal Q}z_QQ+\sum_iu_iq_i^2
+\]
+are nonpositive. No solution belongs to such a node, because the value of this form at a solution would be at least $T^2=1$ and
+at most $0$.
+
+\subsubsection*{Rounding}
+The coefficients of the forms that are added to $\mathcal Q$ have up to $92$ bits. To keep the numbers small, the checker divides these
+forms by $2^{50}$ and rounds every coefficient up. The variables and the edge masses are nonnegative at every solution, so
+a form that is nonnegative there remains nonnegative.
+
+A \emph{certificate} for a node is a finite tree of nodes in which every node is obtained by one of the rules from the node above it and
+in which every leaf is a contradiction. We have shown:
+
+% Lean: Erdos128.Vega.chk_sound, run_sound and Bad.split (lean/Erdos128/Vega/Sound.lean)
+\begin{proposition}\label{prop:sound}
+If a node has a certificate, then no solution of the system belongs to it. In particular, the system has no solution if the root
+has a certificate.\qed
+\end{proposition}
+
+\subsection{Arithmetic in the kernel}
+% Lean: Check.lean (definitions), Pack.lean, Digits.lean, Table.lean, Combine.lean (soundness of the arithmetic)
+The kernel of Lean calculates fast with large natural numbers, but not with polynomials. We therefore pack a quadratic form into
+one integer. Let $X=2^{96}$. The variable $v_i$ is represented by $X^{r_i}$, where
+\[
+ (r_0,\dots,r_{12})=(0,2,5,25,37,43,59,70,85,89,98,99,106)
+\]
+is an optimal Golomb ruler. The $91$ sums $r_i+r_j$ with $i\le j$ are pairwise different, so the product of two packed linear forms is the
+packed product of the forms. The six edge masses are represented by $X^s$ with $s\in\{1,3,6,8,9,11\}$, and these numbers are not
+sums $r_i+r_j$. All coefficients that occur have absolute value less than $2^{95}$, and the signs of all $213$ digits of a packed form are
+tested with one bitwise operation on the integer. The proof of soundness keeps track of the bounds for the digits.
+
+The checker is written with the primitive recursors and with those operations on natural numbers for which the kernel uses a library for long integers.
+In this way a contradiction is verified in a few milliseconds.
+
+\subsection{The certificate}
+Let $h=\sum_{k=0}^5w_k$ be the mass of the border. We divide the interval $[0,1]$ of the possible values of $h$ at the points
+\[
+ \tfrac1{256}\cdot(64,\,102,\,128,\,154,\,179,\,192,\,205,\,218)
+\]
+and give a certificate for each of the nine nodes that arise from the root by adding the two bounds for $h$. Each certificate is cut into
+subtrees with at most $60$ leaves, and every subtree is a separate theorem in Lean. Table~\ref{tab:data} shows the size of the
+certificates. Together with Proposition~\ref{prop:sound} they prove Theorem~\ref{thm:nosolution}.
+
+\input{table}
+
+\begin{proof}[Proof of Theorems~\ref{thm:main} and~\ref{thm:weighted}]
+By Theorem~\ref{thm:nosolution} the assumption of Theorem~\ref{thm:conditional} holds, and part~(b) of that theorem is Theorem~\ref{thm:main}.
+For Theorem~\ref{thm:weighted}, compose the homomorphism from $G$ to a Vega graph with the homomorphism of Lemma~\ref{lem:vegatoline}, and let $G^+$ be the
+pullback of the line model along the resulting map. Then $G$ is a subgraph of $G^+$ on the same vertex set. So for every fractional half the value of $E$ in $G$ is
+at most its value in $G^+$, and part~(a), applied to $G^+$ and $\mu$, gives the required fractional half.
+\end{proof}
+
+\subsection{How the certificate was found}
+What follows is not needed for the proof. The certificate was found by a branch-and-bound program. For a node $(\mathcal L,\mathcal Q)$ it
+considers the linear relaxation in which every product $v_iv_j$ is replaced by a new variable. The constraints are the products
+$LL'\ge0$ for $L,L'\in\mathcal L$, the forms in $\mathcal Q$, and squares $q^2\ge0$ of linear forms, and we maximise the number $s$ such that,
+after a suitable normalisation, \ref{S:dens}, \eqref{eq:rotroot}, the rotation inequalities and all inequalities that come from halves hold with $s$ on the right-hand
+side in place of $0$. Violated constraints are added step by step. If the
+maximum of $s$ is negative, then the dual solution gives the multipliers of a contradiction. These multipliers are rounded to integers, and
+the sum is recalculated exactly.
+
+Otherwise the program looks for halves whose inequality \eqref{eq:halfrow} is violated by the current solution of the relaxation.
+It uses two sources. The first are the extreme points of the set of halves for the current masses: up to one class they consist of full classes,
+and the mass that is taken from the last class is $\half T-\sum w_k$ with the sum over the full classes. The second source is a local search over all
+data $(\phi_k,a_k,M_k)$ that are certified by $\mathcal L$, by the Frank--Wolfe method.
+
+If no further progress is made, the node is split. There are two kinds of splitting hyperplanes. Either $F=0$ describes the masses for which
+a given set of full classes has mass $\half$, or for which such a set together with a further class has mass $\half$. Or it describes the
+masses for which the fraction of a border class that is needed to complete a given set of classes to a half is a fixed number.
+In addition, the mass of one class can be split at its current value. The program tries several candidates and takes the one that
+gives the best bounds.
+
+\begin{remark}\label{rem:numerical}
+The following observations are numerical, and they are not used in the proof.
+\begin{enumerate}[label=(\alph*)]
+\item The system is close to having a solution. For
+\[
+\begin{gathered}
+ (\alpha_0,\alpha_1,\alpha_2)\approx(0.1335,0.1693,0.0498),\qquad(\beta_0,\beta_1,\beta_2)\approx(0.1335,0.0498,0.1693),\\
+ \xi_0\approx0.1683,\qquad\eta_1\approx\eta_2\approx0.0632,\qquad\xi_1=\xi_2=\eta_0=p=q=0
+\end{gathered}
+\]
+and suitable edge masses all conditions except \ref{S:half} hold, and every $\theta$ in \ref{S:half} with $\sum_k\theta_kw_k=\half$ satisfies
+$\mathcal E(\theta)\ge\frac1{50}-9.3\cdot10^{-5}$. So this argument cannot give a much better constant than $\frac1{50}$. In this region the program did not
+succeed with the trivial choice $a_k=0$ in \eqref{eq:twobounds}, and splitting only at hyperplanes of the first kind was not sufficient either.
+\item The rotation inequality is needed. The conditions \ref{S:mass}--\ref{S:half} have a solution with $h\approx0.98$, for which
+$\mathcal E(\theta)\ge\frac1{50}+1.8\cdot10^{-4}$ whenever $\sum_k\theta_kw_k=\half$.
+\end{enumerate}
+\end{remark}

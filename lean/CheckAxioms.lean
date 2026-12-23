@@ -18,3 +18,10 @@ import Erdos128
 #print axioms Erdos128.erdos_128_of_dense
 #print axioms Erdos128.weighted_sparse_half
 #print axioms Erdos128.WG.not_dense
+-- Graphs homomorphic to a Vega graph
+#check @Erdos128.Vega.vega_sparse_half
+#print axioms Erdos128.Vega.vega_sparse_half
+#print axioms Erdos128.Vega.vega_weighted_sparse_half
+#print axioms Erdos128.Vega.not_dense
+#print axioms Erdos128.Vega.not_P2
+#print axioms Erdos128.Vega.rotation_row

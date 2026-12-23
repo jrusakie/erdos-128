@@ -1,0 +1,355 @@
+\section{The line model and the finite system}\label{sec:line}
+
+In this section we embed all Vega graphs in one infinite triangle-free graph, the line model. If some graph that is
+homomorphic to a Vega graph has no sparse half, then a blow-up of a finite part of the line model satisfies \eqref{eq:H}. We
+divide its vertices into fourteen classes, and we show that the masses of the classes, together with six edge masses, satisfy
+a system of inequalities in twenty real unknowns. One of them, the rotation inequality, is proved in
+Section~\ref{sec:rotation}.
+
+\subsection{Vega graphs and the line model}
+We use the colours $0,1,2$ and calculate with them modulo $3$. The colour of an integer $j$ is its residue modulo $3$. The
+indices $c,d$ denote colours, while the index of a border vertex is an integer.
+
+% Lean: the type Erdos128.Vega.LV and the relation Erdos128.Vega.LV.Adj (lean/Erdos128/Vega/Defs.lean)
+The \emph{line model} is the graph $\Lambda$ with the following vertices and edges. Its vertices are the \emph{border
+vertices} $J_j$ $(j\in\mathbb Z)$, the \emph{hexagon vertices} $x_c$ and $y_c$ $(c\in\{0,1,2\})$, and the two \emph{centres}
+$x$ and $y$. The colour of $J_j$ is the colour of $j$, and the colour of $x_c$ and $y_c$ is $c$. The edges are
+\begin{itemize}
+\item $J_jJ_k$ for all $j<k$ with $k\equiv j+1\pmod 3$;
+\item $J_jx_c$ and $J_jy_c$ for $j\equiv c\pmod 3$;
+\item $x_cy_d$ for $c\ne d$;
+\item $xx_c$ and $yy_c$ for every $c$, and $xy$.
+\end{itemize}
+In particular, two different vertices of the same colour are adjacent only if one is a border vertex and the other a hexagon
+vertex.
+
+% Lean: Erdos128.Vega.LV.no_triangle (lean/Erdos128/Vega/Line.lean)
+\begin{lemma}\label{lem:trianglefree}
+The line model is triangle-free.
+\end{lemma}
+\begin{proof}
+If $J_i,J_j,J_k$ with $i<j<k$ were pairwise adjacent, then $k\equiv j+1\equiv i+2$ and $k\equiv i+1$, which is impossible. The
+border neighbours of a hexagon vertex all have the same colour, so they are pairwise nonadjacent. The only neighbours of a
+border vertex outside the border are $x_c$ and $y_c$ for one colour $c$, and they are not adjacent. So no triangle contains a
+border vertex. The neighbourhood of $x$ is $\{x_0,x_1,x_2,y\}$ and the neighbourhood of $y$ is $\{y_0,y_1,y_2,x\}$; both are
+independent. Finally, the hexagon vertices span a bipartite graph.
+\end{proof}
+
+We recall the definition of Vega graphs from~\cite[Section~2]{BMM}. Let $i\ge2$. The graph $\Upsilon_i$ has the border vertices
+$r_0,\dots,r_{i-1}$ (red), $b_0,\dots,b_{i-1}$ (blue) and $g_0,\dots,g_{i-2}$ (green), with the edges
+\[
+ r_jb_k\ (j\le k),\qquad b_kg_l\ (k\le l),\qquad g_lr_j\ (l<j).
+\]
+There are two hexagon vertices of each colour, called $x_{\mathrm r},x_{\mathrm b},x_{\mathrm g}$ and
+$y_{\mathrm r},y_{\mathrm b},y_{\mathrm g}$. Both hexagon vertices of a colour are joined to all border vertices of this colour,
+and $x_c$ is joined to $y_d$ if $c\ne d$. Finally there are two adjacent centres $x$ and $y$; the centre $x$ is joined to
+$x_{\mathrm r},x_{\mathrm b},x_{\mathrm g}$ and the centre $y$ to $y_{\mathrm r},y_{\mathrm b},y_{\mathrm g}$. The \emph{Vega
+graphs} of index $i$ are $\Upsilon_i$, $\Upsilon_i-y$, $\Upsilon_i-r_0$ and $\Upsilon_i-\{y,r_0\}$. The border vertices of
+$\Upsilon_i$ span the Andr\'asfai graph $\Gamma_i$.
+
+% Lean: Erdos128.Vega.lineMap_adj, private (lean/Erdos128/Vega/Reduction.lean)
+\begin{lemma}\label{lem:vegatoline}
+Every Vega graph has a homomorphism to the line model.
+\end{lemma}
+\begin{proof}
+It is enough to consider $\Upsilon_i$. Identify the colours red, blue, green with $0,1,2$, and define
+\[
+ r_j\mapsto J_{3j},\qquad b_j\mapsto J_{3j+1},\qquad g_j\mapsto J_{3j+2},
+\]
+while the hexagon vertices and the centres are mapped to the vertices with the same names. This map preserves colours, and the
+conditions $j\le k$, $k\le l$ and $l<j$ for the three kinds of border edges are equivalent to $3j<3k+1$, to $3k+1<3l+2$ and to
+$3l+2<3j$. So border edges are mapped to edges. For the other edges this is clear.
+\end{proof}
+
+% Lean: the predicate Erdos128.Vega.Full (lean/Erdos128/Vega/Interface.lean)
+Let $f$ be a map from a finite set $V$ to the vertex set of $\Lambda$. The \emph{pullback} of $\Lambda$ along $f$ is the graph
+on $V$ in which $u\sim v$ if and only if $f(u)\sim f(v)$. By Lemma~\ref{lem:trianglefree} it is triangle-free. It is a blow-up
+of a finite induced subgraph of $\Lambda$.
+
+% Lean: Erdos128.Vega.sparse_half_of_line and Erdos128.Vega.target_of_line (lean/Erdos128/Vega/Reduction.lean)
+\begin{proposition}[Reduction]\label{prop:reduction}
+Suppose that no finite pullback of the line model, with any probability measure, satisfies \eqref{eq:H}. Then every graph on
+$n$ vertices that has a homomorphism to $\Lambda$ contains a set of $\lfloor n/2\rfloor$ vertices spanning at most $n^2/50$
+edges. In particular this holds for every graph that has a homomorphism to a Vega graph.
+\end{proposition}
+\begin{proof}
+We may assume that $n\ge1$. Let $V$ be the vertex set of the given graph $G'$, let $f$ be a homomorphism from $G'$ to
+$\Lambda$, and let $G$ be the pullback of $\Lambda$ along $f$. Then $G'$ is a subgraph of $G$ on the same vertex set. By
+assumption, $G$ with the uniform measure does not satisfy \eqref{eq:H}, so by Lemma~\ref{lem:rounding} there is a set $S$ of
+$\lfloor n/2\rfloor$ vertices that spans at most $n^2/50$ edges in $G$. It spans at most as many edges in $G'$. The last
+sentence follows from Lemma~\ref{lem:vegatoline}, because the composition of two homomorphisms is a homomorphism.
+\end{proof}
+
+From now on $G$ is the pullback of $\Lambda$ along a map $f$ that is defined on the finite set $V$, and $\mu$ is a probability
+measure on $V$. For a vertex $u$ of $\Lambda$ let $V_u=\{v\in V:f(v)=u\}$. Every set $V_u$ is independent. We write
+% Lean: Erdos128.Vega.fib (lean/Erdos128/Vega/Interface.lean) is the mass of V_u
+\begin{equation}\label{eq:names}
+ \xi_c=\mass{V_{x_c}},\qquad\eta_c=\mass{V_{y_c}},\qquad p=\mass{V_x},\qquad q=\mass{V_y} .
+\end{equation}
+
+\subsection{Normalisation of the colours and of the sides}
+The line model has the following automorphisms:
+\begin{itemize}
+\item the \emph{translation} $J_j\mapsto J_{j+1}$, $x_c\mapsto x_{c+1}$, $y_c\mapsto y_{c+1}$, which fixes $x$ and $y$;
+\item the \emph{reflection} $J_j\mapsto J_{-j}$, $x_c\mapsto x_{-c}$, $y_c\mapsto y_{-c}$, which fixes $x$ and $y$;
+\item the \emph{exchange} $x_c\leftrightarrow y_c$, $x\leftrightarrow y$, which fixes the border vertices.
+\end{itemize}
+For the reflection note that $j<k$ and $k\equiv j+1$ imply $-k<-j$ and $-j\equiv-k+1$. If $\pi$ is an automorphism of
+$\Lambda$, then $G$ is also the pullback of $\Lambda$ along $\pi\circ f$. So we may replace $f$ by $\pi\circ f$.
+
+% Lean: Erdos128.Vega.cut_exists_normal, private (lean/Erdos128/Vega/Cut.lean)
+\begin{lemma}\label{lem:normal}
+After such a replacement we have
+\[
+ \xi_0+\eta_0\ge\xi_1+\eta_1\ge\xi_2+\eta_2\qquad\text{and}\qquad p\ge q .
+\]
+\end{lemma}
+\begin{proof}
+Let $z_c=\xi_c+\eta_c$. A power of the translation moves a colour with the largest value $z_c$ to the colour $0$. The
+reflection fixes the colour $0$ and exchanges the colours $1$ and $2$, so it can be used to get $z_1\ge z_2$. The exchange
+does not change the numbers $z_c$, and it can be used to get $p\ge q$.
+\end{proof}
+
+\subsection{Cutting the border}
+We cut the line at a real number $r$. If the cut falls into the unit interval that starts at the integer $j$, then the vertex
+$J_j$ is divided. For $j\in\mathbb Z$ let
+\[
+ \lambda_r(j)=\max\bigl(0,\min(1,r-j)\bigr).
+\]
+This is the part of $J_j$ to the left of the cut. We have $\lambda_r(j)=1$ for $j\le r-1$ and $\lambda_r(j)=0$ for $j\ge r$. So
+$0<\lambda_r(j)<1$ for at most one integer $j$. Moreover
+\begin{equation}\label{eq:cutpos}
+ \lambda_r(j)>0\iff j<r,\qquad\qquad\lambda_r(j)<1\iff r<j+1 .
+\end{equation}
+
+% Lean: Erdos128.Vega.exists_cut, private (lean/Erdos128/Vega/Cut.lean)
+\begin{lemma}\label{lem:cut}
+There is a real number $r$ such that $\sum_j\lambda_r(j)\mass{V_{J_j}}=\sum_j(1-\lambda_r(j))\mass{V_{J_j}}$.
+\end{lemma}
+\begin{proof}
+Only finitely many of the sets $V_{J_j}$ are nonempty. So the difference of the two sides is a continuous function of $r$. It is
+at most $0$ if $r$ is small, because then $\lambda_r(j)=0$ whenever $V_{J_j}\ne\emptyset$, and it is at least $0$ if $r$ is
+large. The intermediate value theorem gives a zero.
+\end{proof}
+
+\subsection{The fourteen classes}
+Fix $f$ as in Lemma~\ref{lem:normal} and $r$ as in Lemma~\ref{lem:cut}. We define fourteen functions from $V$ to $[0,1]$,
+which we call \emph{classes}. For a colour $c$ let
+\[
+ A_c(v)=\lambda_r(j),\qquad B_c(v)=1-\lambda_r(j)\qquad\text{if }f(v)=J_j\text{ and }j\equiv c\pmod 3,
+\]
+and $A_c(v)=B_c(v)=0$ for all other $v$. So $A_0,A_1,A_2$ are the three colours of the first piece of the border, and
+$B_0,B_1,B_2$ those of the second piece. The other classes are the sets
+\[
+ X_c=V_{x_c},\qquad Y_c=V_{y_c},\qquad X=V_x,\qquad Y=V_y .
+\]
+The classes are numbered as follows. The last row gives the names of their masses.
+\[
+\begin{array}{r|cccccc}
+\text{class} & A_c & B_c & X_c & Y_c & X & Y\\ \hline
+\text{number }k & c & 3+c & 6+c & 9+c & 12 & 13\\
+\text{mass }w_k & \alpha_c & \beta_c & \xi_c & \eta_c & p & q
+\end{array}
+\]
+% Lean: Erdos128.Vega.cl, cv, cw, private (lean/Erdos128/Vega/Cut.lean)
+Let $\varphi_k$ be the class with number $k$, so that $w_k=\mass{\varphi_k}$. Classes with different numbers are regarded as
+different, even if they are equal as functions. We have $\sum_k\varphi_k(v)=1$ for every $v\in V$.
+
+The point of this construction is that all pairs of classes, except six, are either completely joined or not joined at all. We call
+the following $28$ pairs of classes \emph{certain}:
+% Lean: Erdos128.Vega.known (lean/Erdos128/Vega/Defs.lean)
+\begin{equation}\label{eq:certain}
+\begin{gathered}
+ \{A_c,B_{c+1}\},\quad\{A_c,X_c\},\quad\{A_c,Y_c\},\quad\{B_c,X_c\},\quad\{B_c,Y_c\},\\
+ \{X_c,Y_{c+1}\},\quad\{X_c,Y_{c+2}\},\quad\{X_c,X\},\quad\{Y_c,Y\}\quad(c=0,1,2),\qquad\{X,Y\} .
+\end{gathered}
+\end{equation}
+We call the following six pairs \emph{undecided}:
+% Lean: Erdos128.Vega.unk (lean/Erdos128/Vega/Defs.lean)
+\begin{equation}\label{eq:undecided}
+ \{A_c,A_{c+1}\},\qquad\{B_c,B_{c+1}\}\qquad(c=0,1,2).
+\end{equation}
+% Lean: Erdos128.Vega.adjMax (lean/Erdos128/Vega/Defs.lean)
+The \emph{class graph} has the fourteen classes as vertices and these $34$ pairs as edges.
+
+% Lean: Erdos128.Vega.adj_of_known (a) and Erdos128.Vega.adjMax_of_adj (b), private (lean/Erdos128/Vega/Cut.lean)
+\begin{lemma}\label{lem:classes}
+Let $u,v\in V$ and let $k,l$ be numbers of classes with $\varphi_k(u)>0$ and $\varphi_l(v)>0$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\{\varphi_k,\varphi_l\}$ is a certain pair, then $u\sim v$.
+\item If $u\sim v$, then $\{\varphi_k,\varphi_l\}$ is a certain or an undecided pair. In particular $k\ne l$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Consider first a class $A_c$ and a class $B_d$, and let $A_c(u)>0$ and $B_d(v)>0$. Then $f(u)=J_i$ with $i\equiv c$ and
+$f(v)=J_j$ with $j\equiv d$. By \eqref{eq:cutpos} we have $i<r<j+1$, so $i\le j$. If $d=c+1$, then $i<j$ and $j\equiv i+1$, so
+$u\sim v$. If $d=c$, then $u$ and $v$ are not adjacent, because $J_i$ and $J_j$ have the same colour. If $d=c+2$, then $i<j$ and
+$j\equiv i+2$, so $u$ and $v$ are not adjacent. This proves (a) and (b) for these pairs.
+
+Two adjacent border vertices have different colours. So if $\varphi_k$ and $\varphi_l$ are both among $A_0,A_1,A_2$, or both
+among $B_0,B_1,B_2$, then $u\sim v$ implies that the pair is undecided. If at least one of the two classes is not a border class,
+the claims follow from the definition of the edges of $\Lambda$.
+\end{proof}
+
+The edge masses of the undecided pairs are
+% Lean: Erdos128.Vega.ce, private (lean/Erdos128/Vega/Cut.lean); (sigma_0,sigma_1,sigma_2,tau_0,tau_1,tau_2) = (e 0,...,e 5)
+\[
+ \sigma_c=e(A_c,A_{c+1}),\qquad\tau_c=e(B_c,B_{c+1})\qquad(c=0,1,2).
+\]
+For $\theta=(\theta_0,\dots,\theta_{13})\in\R^{14}$ we define
+\begin{equation}\label{eq:form}
+\begin{aligned}
+ \mathcal E(\theta)={}&\sum_{\{k,l\}}\theta_k\theta_l\,w_kw_l
+ +\theta_0\theta_1\sigma_0+\theta_1\theta_2\sigma_1+\theta_2\theta_0\sigma_2
+ +\theta_3\theta_4\tau_0+\theta_4\theta_5\tau_1+\theta_5\theta_3\tau_2 ,
+\end{aligned}
+\end{equation}
+where the sum runs over the pairs of numbers of the $28$ certain pairs \eqref{eq:certain}. For $\theta=\mathbf 1=(1,\dots,1)$
+this is
+\begin{equation}\label{eq:formone}
+\begin{aligned}
+ \mathcal E(\mathbf 1)={}&\sum_{c=0}^2\Bigl(\alpha_c\beta_{c+1}+(\alpha_c+\beta_c)(\xi_c+\eta_c)
+ +\xi_c(\eta_{c+1}+\eta_{c+2})+\sigma_c+\tau_c\Bigr)\\
+ &+p(\xi_0+\xi_1+\xi_2)+q(\eta_0+\eta_1+\eta_2)+pq .
+\end{aligned}
+\end{equation}
+In general, $\mathcal E(\theta)$ is obtained from this expression if every mass $w_k$ is multiplied by $\theta_k$, every
+$\sigma_c$ by $\theta_c\theta_{c+1}$, and every $\tau_c$ by $\theta_{3+c}\theta_{3+(c+1)}$, where $c+1$ is reduced modulo $3$.
+
+% Lean: Erdos128.Vega.mass_comb and Erdos128.Vega.Q_comb (a), Erdos128.Vega.Q_cv and Erdos128.Vega.tbl_row (b), private
+% (lean/Erdos128/Vega/Cut.lean)
+\begin{lemma}\label{lem:form}
+The form $e$ has the following values.
+\begin{enumerate}[label=(\alph*)]
+\item Let $\theta\in\R^{14}$ and $g=\sum_k\theta_k\varphi_k$. Then $\mass g=\sum_k\theta_kw_k$ and $E(g)=\mathcal E(\theta)$. In
+particular $E(V)=\mathcal E(\mathbf 1)$.
+\item For every colour $c$,
+\begin{align*}
+ e(A_c,V)&=\alpha_c(\beta_{c+1}+\xi_c+\eta_c)+\sigma_c+\sigma_{c+2},\\
+ e(B_c,V)&=\beta_c(\alpha_{c+2}+\xi_c+\eta_c)+\tau_c+\tau_{c+2}.
+\end{align*}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:classes}, $e(\varphi_k,\varphi_l)$ is equal to $w_kw_l$ for a certain pair, and to $0$ if the pair is neither
+certain nor undecided; this includes the case $k=l$. For the undecided pairs it is one of the numbers $\sigma_c,\tau_c$ by
+definition. Now (a) follows from the bilinearity of $e$, and $V=\sum_k\varphi_k$. For (b), write $V=\sum_l\varphi_l$ and add the
+numbers $e(\varphi_k,\varphi_l)$ over the neighbours of the class $\varphi_k$ in the class graph. The neighbours of $A_c$ are
+$B_{c+1},X_c,Y_c,A_{c+1},A_{c+2}$, and those of $B_c$ are $A_{c+2},X_c,Y_c,B_{c+1},B_{c+2}$.
+\end{proof}
+
+\subsection{The finite system}
+We can now write down the system. The unknowns are the twenty real numbers
+\[
+ (w_0,\dots,w_{13})=(\alpha_0,\alpha_1,\alpha_2,\beta_0,\beta_1,\beta_2,\xi_0,\xi_1,\xi_2,\eta_0,\eta_1,\eta_2,p,q)
+ \quad\text{and}\quad(\sigma_0,\sigma_1,\sigma_2,\tau_0,\tau_1,\tau_2).
+\]
+Put
+\begin{equation}\label{eq:HD}
+\begin{gathered}
+ H=p(\xi_0+\xi_1+\xi_2)+q(\eta_0+\eta_1+\eta_2),\\
+ D=\xi_0\xi_1+\xi_1\xi_2+\xi_2\xi_0+\eta_0\eta_1+\eta_1\eta_2+\eta_2\eta_0 .
+\end{gathered}
+\end{equation}
+So $H$ is the weight of the edges between the centres and the hexagon. The conditions are the following; $c$ runs over the
+three colours, and $\mathcal E$ is defined by \eqref{eq:form}. We call the system finite because it has a fixed number of
+unknowns; \ref{S:half} and \ref{S:rot} are infinite families of inequalities, with the parameters $\theta$ and $l$.
+% Lean: the structure Erdos128.Vega.P2 (lean/Erdos128/Vega/Defs.lean). Fields: (S1) w0, w1, e0, eU; (S2) bal; (S3) z01, z12, xy;
+% (S4) indep; (S5) mantel0, mantel1; (S6) deg0,...,deg5; (S7) dens; (S8) half; (S9) rot.
+\begin{enumerate}[label=\textup{(S\arabic*)},leftmargin=3.2em]
+\item\label{S:mass} \emph{Masses.} $w_k\ge0$ for all $k$, and $\sum_{k=0}^{13}w_k=1$. Moreover
+\[
+ 0\le\sigma_c\le\alpha_c\alpha_{c+1},\qquad0\le\tau_c\le\beta_c\beta_{c+1} .
+\]
+\item\label{S:bal} \emph{Balanced cut.} $\alpha_0+\alpha_1+\alpha_2=\beta_0+\beta_1+\beta_2$.
+\item\label{S:norm} \emph{Normalisation.} $\xi_0+\eta_0\ge\xi_1+\eta_1\ge\xi_2+\eta_2$ and $p\ge q$.
+\item\label{S:indep} \emph{Independent sets.} $\sum_{k\in S}w_k\le\frac25$ for every independent set $S$ of the class graph.
+\item\label{S:mantel} \emph{Mantel's inequality in the two pieces.}
+\[
+ \sigma_0+\sigma_1+\sigma_2\le\tfrac14(\alpha_0+\alpha_1+\alpha_2)^2,\qquad
+ \tau_0+\tau_1+\tau_2\le\tfrac14(\beta_0+\beta_1+\beta_2)^2 .
+\]
+\item\label{S:deg} \emph{Degrees.}
+\[
+ \alpha_c(\beta_{c+1}+\xi_c+\eta_c)+\sigma_c+\sigma_{c+2}\le\tfrac25\alpha_c,\qquad
+ \beta_c(\alpha_{c+2}+\xi_c+\eta_c)+\tau_c+\tau_{c+2}\le\tfrac25\beta_c .
+\]
+\item\label{S:dens} \emph{Density.} $\mathcal E(\mathbf 1)\le0.198$.
+\item\label{S:half} \emph{Halves.} For every $\theta\in[0,1]^{14}$ with $\sum_k\theta_kw_k\ge\half$,
+\[
+ \mathcal E(\theta)\ge\tfrac2{25}\Bigl(\sum_{k=0}^{13}\theta_kw_k\Bigr)^2 .
+\]
+\item\label{S:rot} \emph{Rotation.} For every real $l$ with $\frac1{10}\le l<\frac15$ and $H+pq\le2l(\frac15-l)$,
+\[
+ \tfrac15+\tfrac3{10}(p+q)\le\mathcal E(\mathbf 1)+\tfrac12(p+q)^2+\tfrac12D+\frac1{2l}H+\Bigl(\frac1l-1\Bigr)pq .
+\]
+\end{enumerate}
+
+As the masses are nonnegative, it is enough to consider in \ref{S:indep} the maximal independent sets of the class graph.
+% Checked by computer; the Lean statement uses all independent sets.
+There are $23$ of them, and \ref{S:indep} consists of the inequalities
+\begin{align*}
+ &\alpha_{c+1}+\beta_{c+1}+\xi_c+\eta_c\le\tfrac25,
+ &&\alpha_{c+2}+\beta_{c+1}+\xi_c+\eta_c\le\tfrac25,
+ &&\alpha_{c+2}+\beta_{c+2}+\xi_c+\eta_c\le\tfrac25,\\
+ &\alpha_c+\beta_c+\eta_{c+1}+\eta_{c+2}+p\le\tfrac25,
+ &&\alpha_{c+1}+\beta_c+\eta_{c+2}+p\le\tfrac25,
+ &&\eta_0+\eta_1+\eta_2+p\le\tfrac25,\\
+ &\alpha_c+\beta_c+\xi_{c+1}+\xi_{c+2}+q\le\tfrac25,
+ &&\alpha_{c+1}+\beta_c+\xi_{c+2}+q\le\tfrac25,
+ &&\xi_0+\xi_1+\xi_2+q\le\tfrac25 .
+\end{align*}
+
+% Lean: Erdos128.Vega.exists_P2 (lean/Erdos128/Vega/Cut.lean), with Erdos128.Vega.rotation_row for its hypothesis hrot
+\begin{proposition}\label{prop:system}
+Suppose that $G$ is the pullback of $\Lambda$ along a map $f$ and that $(G,\mu)$ satisfies \eqref{eq:H}. Then the system
+\ref{S:mass}--\ref{S:rot} has a solution.
+\end{proposition}
+\begin{proof}
+Choose $f$ and $r$ as in Lemmas~\ref{lem:normal} and~\ref{lem:cut}, and consider the masses of the fourteen classes and the
+numbers $\sigma_c,\tau_c$ defined above.
+
+\ref{S:mass}: this follows from $\varphi_k\ge0$, $\sum_k\varphi_k=1$ and \eqref{eq:trivial}. \ref{S:bal} and \ref{S:norm} hold by
+the choice of $r$ and of $f$.
+
+\ref{S:indep}: let $S$ be independent in the class graph, and let $I$ be the set of all $v\in V$ with $\varphi_k(v)>0$ for some
+$k\in S$. By Lemma~\ref{lem:classes}(b), $I$ is an independent set of $G$. Moreover $\sum_{k\in S}\varphi_k\le\sum_k\varphi_k=1$
+on $I$, and the sum on the left vanishes outside $I$. So $\sum_{k\in S}w_k\le\mass I<\frac25$ by
+Proposition~\ref{prop:independent}.
+
+\ref{S:mantel}: apply Lemma~\ref{lem:mantel} to the functions $A_0+A_1+A_2$ and $B_0+B_1+B_2$, whose edge masses are
+$\sigma_0+\sigma_1+\sigma_2$ and $\tau_0+\tau_1+\tau_2$ by Lemma~\ref{lem:form}(a).
+
+\ref{S:deg}: by Corollary~\ref{cor:degree},
+\[
+ e(\varphi_k,V)=\int\varphi_k(v)\mass{N(v)}\le\tfrac25w_k .
+\]
+For the six border classes the left-hand side is given by Lemma~\ref{lem:form}(b).
+
+\ref{S:dens}: this is Proposition~\ref{prop:density}, because $E(V)=\mathcal E(\mathbf 1)$.
+
+\ref{S:half}: the function $g=\sum_k\theta_k\varphi_k$ has values in $[0,1]$, because $\sum_k\varphi_k=1$. By
+Lemma~\ref{lem:form}(a) its mass is $\sum_k\theta_kw_k\ge\half$, and $E(g)=\mathcal E(\theta)$. So the inequality is
+\eqref{eq:scaled}.
+
+\ref{S:rot}: this is Theorem~\ref{thm:rotation} below, again with $E(V)=\mathcal E(\mathbf 1)$.
+\end{proof}
+
+% Lean: Erdos128.Vega.not_dense (a) and Erdos128.Vega.vega_sparse_half (b), with Erdos128.Vega.sparse_half for graphs that map to
+% the line model (lean/Erdos128/Vega/Main.lean); there the hypothesis is the theorem Erdos128.Vega.not_P2 (Finite.lean)
+\begin{theorem}\label{thm:conditional}
+Suppose that the system \ref{S:mass}--\ref{S:rot} has no solution in real numbers. Then the following holds.
+\begin{enumerate}[label=(\alph*)]
+\item For every finite pullback $G$ of the line model and every probability measure on its vertices there is a fractional half
+$g$ with $E(g)\le\frac1{50}$.
+\item Every graph on $n$ vertices that has a homomorphism to a Vega graph contains a set of $\lfloor n/2\rfloor$ vertices
+spanning at most $n^2/50$ edges.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Part (a) is the contrapositive of Proposition~\ref{prop:system}, and part (b) follows from (a) and
+Proposition~\ref{prop:reduction}.
+\end{proof}
+
+That the system has no solution is a statement about twenty real numbers. It is Theorem~\ref{thm:nosolution} in
+Section~\ref{sec:certificate}.

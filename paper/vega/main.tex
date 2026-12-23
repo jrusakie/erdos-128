@@ -1,0 +1,47 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amssymb,amsmath,amsthm,mathtools}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\mass}[1]{\lvert #1\rvert}
+\newcommand{\half}{\tfrac12}
+
+\title{Sparse halves in graphs homomorphic to Vega graphs}
+\author{Juan Rusakiewicz Serna}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Erd\H{o}s conjectured that every triangle-free graph on $n$ vertices contains a set of $\lfloor n/2\rfloor$ vertices spanning at most
+$n^2/50$ edges. We prove this for all graphs that have a homomorphism to a Vega graph, without any assumption on the degrees. This answers
+a question of Bispo, Mendon\c ca and Mota. The proof is computer-assisted. We embed all Vega graphs in one infinite graph, cut its border
+into two halves, and reduce the problem to a system of inequalities in twenty real unknowns. One of these inequalities is proved by a
+rotation argument for halves that consist of consecutive vertices in a cyclic arrangement. A branch-and-bound
+certificate shows that the system has no solution. The complete proof, including the verification of the certificate, has been
+formalised in Lean~4 with Mathlib and is checked by the kernel of Lean.
+\end{abstract}
+
+\maketitle
+
+\input{s1-intro}
+\input{s2-setup}
+\input{s3-line}
+\input{s4-rotation}
+\input{s5-certificate}
+\input{s6-formal}
+\input{bib}
+
+\end{document}

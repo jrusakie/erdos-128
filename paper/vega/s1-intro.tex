@@ -1,0 +1,85 @@
+\section{Introduction}
+
+A \emph{sparse half} of a graph on $n$ vertices is a set of $\lfloor n/2\rfloor$ vertices spanning at most $n^2/50$
+edges. Erd\H{o}s~\cite{Erdos1976} asked in 1975 whether every triangle-free graph has a sparse half. This is problem \#128
+in the list of Erd\H{o}s problems maintained by T.~Bloom, and it is open. The constant $1/50$ would be best possible, as shown by the
+balanced blow-ups of the pentagon and of the Petersen graph.
+
+One line of research considers graphs with a homomorphism to a fixed family of triangle-free graphs. Bedenknecht, Mota, Reiher and
+Schacht~\cite[Theorem~1.2]{BMRS} proved that every graph homomorphic to an Andr\'asfai graph has a sparse half. The other
+family that appears in the structure theory of dense triangle-free graphs are the Vega graphs. They were introduced by Brandt and
+Pisanski~\cite{BrandtPisanski}, and the family with all four variants is from Brandt and Thomass\'e~\cite{BrandtThomasse}. We recall their definition in Section~\ref{sec:line}. The smallest one is the Gr\"otzsch
+graph. By a theorem of Brandt and Thomass\'e (see also \L uczak, Polcyn and Reiher~\cite{LPR}), every maximal triangle-free graph on
+$n$ vertices with minimum degree greater than $n/3$ is a blow-up of an Andr\'asfai graph or of a Vega graph. Using this, Bispo, Mendon\c ca and
+Mota~\cite{BMM} proved recently that every triangle-free graph with minimum degree greater than $n/3$ has a sparse half; earlier
+computer-assisted proofs of this statement are due to Lin~\cite{Lin} and to several contributors of~\cite{OMA}.
+In their concluding remarks Bispo, Mendon\c ca and Mota ask whether the assumption on the minimum degree can be removed for Vega graphs:
+\begin{quote}
+More generally, does every graph homomorphic to a Vega graph contain a sparse half?
+\end{quote}
+We answer this question in the affirmative.
+
+% Lean: Erdos128.Vega.vega_sparse_half (lean/Erdos128/Vega/Main.lean)
+\begin{theorem}\label{thm:main}
+Every graph on $n$ vertices that has a homomorphism to a Vega graph contains a set of $\lfloor n/2\rfloor$ vertices spanning at most
+$n^2/50$ edges.
+\end{theorem}
+
+Every Andr\'asfai graph is an induced subgraph of a Vega graph. So Theorem~\ref{thm:main} contains the theorem of Bedenknecht, Mota,
+Reiher and Schacht. Together with the structure theorem of Brandt and Thomass\'e it also gives the theorem of Bispo, Mendon\c ca and Mota.
+
+The proof is computer-assisted, and it has been verified completely in the proof assistant Lean, including the computer part
+(Section~\ref{sec:formal}). We prove a weighted version. Let $G$ be a graph with vertex set $V$ and let $\mu$ be a probability measure on
+$V$. A \emph{fractional half} is a function $f\colon V\to[0,1]$ with $\sum_v\mu(v)f(v)=\half$, and
+$E(f)=\sum_{uv\in E(G)}\mu(u)\mu(v)f(u)f(v)$.
+
+% Lean: Erdos128.Vega.vega_weighted_sparse_half (lean/Erdos128/Vega/Main.lean)
+\begin{theorem}\label{thm:weighted}
+Let $G$ be a finite graph that has a homomorphism to a Vega graph, and let $\mu$ be a probability measure on $V(G)$. Then some fractional half
+$f$ satisfies $E(f)\le\frac1{50}$.
+\end{theorem}
+
+\subsection*{Earlier and parallel work}
+We compare the result with the literature that we know at the end of December 2026.
+\begin{itemize}
+\item The four Vega graphs of index two have at most $13$ vertices. For graphs homomorphic to one of them the statement was proved before this
+work, in Lean, by contributors of the project~\cite{OMA} (completed on 12~December 2026). The same project contains the statement of
+Theorem~\ref{thm:main} as an open step, and partial results for index three and larger. For graphs homomorphic to the Gr\"otzsch graph the statement also follows from
+the theorem of Reznikov~\cite{Reznikov} on graphs homomorphic to the Clebsch graph.
+\item The Master's thesis of Bispo~\cite{Bispo} from 2024 has two results without an assumption on the degrees. Proposition~3.1.3 there is about the
+blow-ups of the Vega graphs $\Upsilon_i$ without both centres $x$ and $y$. In its proof the vertices of the hexagon are moved step by step into a blow-up of an
+Andr\'asfai graph. The thesis says that this method was not carried further when the class of $x$ is not empty. We do not use this proposition, and it is a
+special case of Theorem~\ref{thm:main}.
+Theorem~3.1.6 there is stated for the blow-ups of all Vega graphs of index at least $29$. Its proof uses Claim~3.1.5, for which no proof is given. This claim
+says that $0\le k(3s-n)-s\le3s-n$, where $k\ge253$ depends on the graph and $s$ is an upper bound for the size of the independent sets. The second inequality means that
+$s\le\frac{k-1}{3k-4}\,n<0.334\,n$. So, as we read it, the proof covers the graphs whose independent sets have size at most $\frac{k-1}{3k-4}\,n$,
+but not, for instance, the blow-ups in which almost all vertices lie, in equal parts, in five classes that form a pentagon. These have independent sets of size close
+to $\frac25n$. In~\cite{BMM} this part of the thesis is described as a large-index approach.
+\item An abstract of Bispo, Mendon\c ca, Mota and Parente~\cite{LAWCG} from 2024 announces the result for all graphs homomorphic to a graph $H-v$ that is ``obtained from
+any Vega graph $H$ by removing some vertex'' $v$. It sketches the method in two sentences and does not contain a proof. In the corresponding result of the
+thesis the graph is $H=\Upsilon_i-y$, and $v$ is the other centre $x$. If $v$ is allowed to be any vertex of the border, then the announced statement
+contains Theorem~\ref{thm:main}, because $\Upsilon_i$ is isomorphic to an induced subgraph of $\Upsilon_{i+1}-r_0$. (Increase the indices of the border vertices by one.)
+This was also observed by Rodriguez~\cite{Rodriguez}. We do not know a proof of the statement in this generality. The later paper~\cite{BMM}, by three of the four authors,
+says that the abstract announced a vertex-deletion approach, and it states the general question as open.
+\item A formal version of the question, in Lean, was posted by the project Lean4Human~\cite{L4H}. Our formal statement is identical to it.
+\end{itemize}
+As far as we know, no complete proof for all graphs homomorphic to a Vega graph of index three or larger, without an assumption on the degrees, was publicly available before.
+
+\subsection*{Outline}
+The Vega graphs form an infinite family, and their index is not bounded in Theorem~\ref{thm:main}. We embed all of them in one infinite graph, the
+\emph{line model} (Section~\ref{sec:line}). Its main part, the border, is an Andr\'asfai graph on the integers. We cut the
+border into two pieces of equal mass. This gives fourteen classes of vertices, and all pairs of classes except six are either completely joined or not joined at all.
+A counterexample gives a solution of a system of inequalities for the masses of the fourteen classes and the weights of the six exceptional pairs.
+Most of these inequalities say that no fractional half that is constant on the classes is sparse.
+
+These halves do not see the structure inside the pieces of the border, and they are not sufficient: a numerical search finds a solution of the
+inequalities described so far (Remark~\ref{rem:numerical}). We therefore add one further inequality, the \emph{rotation inequality}
+(Section~\ref{sec:rotation}). It is obtained by averaging over halves that consist of the two centres and of an arc of a suitable cyclic arrangement of all other
+vertices, by a telescoping argument. For Andr\'asfai graphs this argument gives a short proof of the theorem of Bedenknecht, Mota, Reiher and Schacht from
+the known theorem on dense graphs (Remark~\ref{rem:andrasfai}).
+
+Finally we show that the system has no solution (Section~\ref{sec:certificate}). This part is a branch-and-bound computation with an exact certificate.
+
+We use two known facts on a counterexample: independent sets have mass less than $\frac25$, a theorem of
+Razborov~\cite{Razborov}, and the density is less than $0.198$. A short proof of the first fact is included in Section~\ref{sec:setup}, and the
+second one is proved in the companion paper~\cite{Window}. Both are part of the Lean development.

@@ -1,0 +1,46 @@
+\section{Formal verification}\label{sec:formal}
+
+Theorems~\ref{thm:main} and~\ref{thm:weighted} and all lemmas that are used in their proofs have been formalised in Lean~4 (version 4.34.1)
+with Mathlib. The Lean files, and the programs that found the certificates, are in the repository
+\url{https://github.com/jrusakie/erdos-128}. The formal statement of Theorem~\ref{thm:main} is the one posted in~\cite{L4H}. It uses the definition of the four families of Vega
+graphs that is recalled in Section~\ref{sec:line}, an arbitrary simple graph on a finite vertex type, and an arbitrary map that preserves
+adjacency. Table~\ref{tab:lean} shows where the parts of the proof can be found.
+
+\begin{table}[ht]
+\centering\footnotesize
+\begin{tabular}{@{}p{5.1cm}ll@{}}
+\hline
+Statement & Lean name (namespace \texttt{Erdos128}) & File\\ \hline
+Lemma~\ref{lem:rounding} & \texttt{WG.rounding} & \texttt{Rounding}\\
+Proposition~\ref{prop:independent} & \texttt{WG.indep\_lt} & \texttt{Independent}\\
+Proposition~\ref{prop:density} & \texttt{WG.not\_dense} & \texttt{Final}\\
+Vega graphs and statement of Theorem~\ref{thm:main} & \texttt{Vega.Target.wishpool\_target\_prop} & \texttt{Vega/Reduction}\\
+System \ref{S:mass}--\ref{S:rot} & \texttt{Vega.P2} & \texttt{Vega/Defs}\\
+Proposition~\ref{prop:reduction} & \texttt{Vega.target\_of\_line} & \texttt{Vega/Reduction}\\
+Proposition~\ref{prop:system} & \texttt{Vega.exists\_P2} & \texttt{Vega/Cut}\\
+Lemma~\ref{lem:sequence} & \texttt{Vega.rotation\_seq} & \texttt{Vega/Sequence}\\
+Theorem~\ref{thm:rotation} & \texttt{Vega.rotation\_row} & \texttt{Vega/Rotation}\\
+Lemma~\ref{lem:halfrow} & \texttt{Vega.half\_real} & \texttt{Vega/Half}\\
+Definition of the checker & \texttt{Vega.Chk.run} & \texttt{Vega/Check}\\
+Proposition~\ref{prop:sound} & \texttt{Vega.run\_sound} & \texttt{Vega/Sound}\\
+Certificates & \texttt{Vega.Data.r0}, \dots, \texttt{Vega.Data.r218} & \texttt{Vega/Data/*}\\
+Theorem~\ref{thm:nosolution} & \texttt{Vega.not\_P2} & \texttt{Vega/Finite}\\
+Theorem~\ref{thm:conditional}, with Theorem~\ref{thm:nosolution} & \texttt{Vega.not\_dense}, \texttt{Vega.sparse\_half} & \texttt{Vega/Main}\\
+Theorem~\ref{thm:weighted} & \texttt{Vega.vega\_weighted\_sparse\_half} & \texttt{Vega/Main}\\
+Theorem~\ref{thm:main} & \texttt{Vega.vega\_sparse\_half} & \texttt{Vega/Main}\\ \hline
+\end{tabular}
+\par\medskip\caption{From the paper to Lean.}\label{tab:lean}
+\end{table}
+
+The development contains no \texttt{sorry} and no additional axioms. The theorem \texttt{vega\_\allowbreak sparse\_\allowbreak half} depends only on the
+standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The certificates are verified by the tactic
+\texttt{decide +kernel}. So the checker is evaluated by the kernel, and the compiler of Lean is not trusted. The kernel uses the library GMP for
+the arithmetic of large natural numbers.
+
+Independently of Lean, the program that writes the Lean files checks every certificate in exact integer arithmetic, with a separate
+implementation of the rules of Section~\ref{sec:rules}.
+
+\subsection*{Use of artificial intelligence}
+The proof, the programs, the Lean code and the text were produced by an AI system (Claude Opus 5.6, Anthropic) on the request
+and under the direction of the author, who chose the problem and set the aims and the requirements. The text and the formal statements were also
+reviewed by separate instances of the system. They have not been reviewed by a human expert.

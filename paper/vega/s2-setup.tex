@@ -1,0 +1,150 @@
+\section{Fractional halves and counterexamples}\label{sec:setup}
+
+This section fixes the notation and collects the facts on counterexamples that are used later. The notation is that of
+the companion paper~\cite{Window}.
+
+\subsection{Weighted graphs}
+Throughout, $G$ is a finite triangle-free graph with vertex set $V$, and $\mu$ is a probability measure on $V$. For
+$f\colon V\to\R$ and $A\subseteq V$ put $\mass f=\sum_v\mu(v)f(v)$ and $\int_Af=\sum_{v\in A}\mu(v)f(v)$, and for
+$f,g\colon V\to\R$ put
+\[
+ e(f,g)=\sum_{(u,v)\,:\,u\sim v}\mu(u)\mu(v)f(u)g(v),\qquad E(f)=\half e(f,f),
+\]
+where the sum runs over ordered pairs. The form $e$ is symmetric and bilinear. We identify a set with its indicator
+function. So $\mass A=\mu(A)$, and $E(A)$ is the weight of the edges inside $A$. If $\mu$ is the uniform measure on $n$
+vertices, then a set $A$ spans $n^2E(A)$ edges. If $f,g\ge0$, then
+\begin{equation}\label{eq:trivial}
+ 0\le e(f,g)\le\mass f\,\mass g ,
+\end{equation}
+and hence $E(f)\le\half\mass f^2$. A \emph{fractional half} is a function $f\colon V\to[0,1]$ with $\mass f=\half$. We
+write $t^+=\max(t,0)$.
+
+If $u\sim v$, then the neighbourhoods $N(u)$ and $N(v)$ are disjoint, because $G$ is triangle-free. For the same reason
+every neighbourhood is an independent set.
+
+% Lean: Erdos128.WG.rounding (lean/Erdos128/Rounding.lean)
+\begin{lemma}[Rounding]\label{lem:rounding}
+Let $\mu$ be the uniform measure on a set $V$ of $n\ge1$ vertices, and let $f$ be a fractional half. There is a set $S$ of
+$\lfloor n/2\rfloor$ vertices with $E(S)\le E(f)$.
+\end{lemma}
+\begin{proof}
+Call a coordinate of a function \emph{fractional} if it lies strictly between $0$ and $1$. Suppose that $f$ has two
+fractional coordinates, at $u\ne v$, and let $f_t=f+t(\mathbf 1_u-\mathbf 1_v)$. Then $\mass{f_t}=\half$, and $E(f_t)$ is
+a polynomial in $t$ of degree at most two, whose quadratic coefficient is $-\mu(u)\mu(v)$ if $u\sim v$ and $0$ otherwise.
+After an exchange of $u$ and $v$ we may assume that the linear coefficient is not positive. Then $E(f_t)\le E(f)$ for all
+$t\ge0$. For $t=\min(1-f(u),f(v))$ the function $f_t$ is a fractional half with fewer fractional coordinates than $f$.
+
+By repeating this step we get a fractional half $g$ with $E(g)\le E(f)$ and with at most one fractional coordinate. Let
+$S=\{v:g(v)=1\}$. As $\mathbf 1_S\le g$, we have $E(S)\le E(g)$. Moreover $\sum_vg(v)=n/2$, and this sum is equal to
+$|S|$ plus a number in $[0,1)$. So $|S|=\lfloor n/2\rfloor$.
+\end{proof}
+
+% Lean: Erdos128.WG.mantel (lean/Erdos128/Basic.lean); there both sides are multiplied by 2
+\begin{lemma}[Mantel]\label{lem:mantel}
+If $g\ge0$, then $E(g)\le\frac14\mass g^2$.
+\end{lemma}
+\begin{proof}
+Let $d_g(v)=\sum_{u\sim v}\mu(u)g(u)$. If $u\sim v$ then $d_g(u)+d_g(v)\le\mass g$. Multiplying by
+$\mu(u)g(u)\mu(v)g(v)$ and summing over ordered adjacent pairs gives $2\int gd_g^2\le\mass g\,e(g,g)$. By the
+Cauchy--Schwarz inequality
+$e(g,g)^2=(\int gd_g)^2\le\mass g\int gd_g^2\le\half\mass g^2e(g,g)$; divide by $e(g,g)$ if it is positive.
+\end{proof}
+
+\subsection{The assumption on a counterexample}
+The proofs are by contradiction, from the following assumption. We shall always say where it is used.
+% Lean: Erdos128.WG.Dense (lean/Erdos128/Basic.lean); there it reads 1/25 < Q f f, where Q f f = 2 E(f)
+\begingroup\def\theHequation{\thesection.star}% a separate hyperref anchor for the tagged equation
+\begin{equation}\label{eq:H}
+ E(f)>\tfrac1{50}\qquad\text{for every fractional half }f .\tag{$*$}
+\end{equation}\endgroup
+If $g\colon V\to[0,1]$ satisfies $\mass g\ge\half$, then $\frac1{2\mass g}g$ is a fractional half. So \eqref{eq:H} implies
+\begin{equation}\label{eq:scaled}
+ E(g)>\tfrac2{25}\mass g^2\qquad\text{for every }g\colon V\to[0,1]\text{ with }\mass g\ge\half .
+\end{equation}
+
+By Lemma~\ref{lem:rounding}, a triangle-free graph on $n$ vertices without a set of $\lfloor n/2\rfloor$ vertices that spans at most
+$n^2/50$ edges satisfies \eqref{eq:H} for the uniform measure. We need three consequences of \eqref{eq:H}: independent sets
+and degrees are smaller than $\frac25$, and $E(V)<0.198$.
+
+\subsection{Independent sets}
+The next lemma and the next proposition are a weighted version of a theorem of Razborov~\cite[Corollary~3.7]{Razborov}. The
+short proof follows the one published by F.~Italiano~\cite{Italiano}. It is also given, in a slightly more general form,
+in~\cite[Lemmas~2.3 and~2.4, Proposition~2.5]{Window}.
+
+% Lean: Erdos128.WG.indep_exists_g (lean/Erdos128/Independent.lean); the function h of Case 2 is Erdos128.WG.indep_exists_h
+\begin{lemma}\label{lem:g}
+Let $I$ be an independent set of maximum mass $a$, suppose that $\frac25\le a<\half$, and for $y\in V$ let
+$\delta(y)=\frac a2-\mass{N(y)\cap I}$. There is a function $g\colon V\to[0,1]$ that vanishes on $I$ with
+$\mass g=\half-a$ and $E(g)\le\int g\delta$.
+\end{lemma}
+\begin{proof}
+Let $r=\half-a\in(0,\frac1{10}]$. Divide $V\setminus I$ into the sets
+\[
+ U_-=\{\delta<0\},\qquad U_0=\{0\le\delta<r\},\qquad U_+=\{\delta\ge r\}.
+\]
+Two vertices of $U_-$ are not adjacent, because their neighbourhoods in $I$ have mass more than $\frac a2$ and so they are not
+disjoint. Hence $\mass{U_-}\le a$ and $\mass{U_+}+\mass{U_0}\ge1-2a=2r$. Let $\lambda=\mass{U_+}$.
+
+\emph{Case 1: $\lambda\ge r$.} Take $g=\frac r\lambda U_+$. Then $E(g)\le\half r^2\le r^2\le\int g\delta$.
+
+\emph{Case 2: $\lambda<r$.} Let $t=r-\lambda>0$. Then $\mass{U_0}\ge2r-\lambda\ge2t$, and on $U_0$ we have
+$\delta+t\le2r\le\frac15\le\frac a2$. We first find a function $h\colon V\to[0,1]$ that vanishes outside $U_0$ and satisfies
+$\mass h=t$ and $E(h)\le\int h\delta$.
+
+For $i\in I$ let $Z_i=U_0\cap N(i)$, which is an independent set, and let $z_i=\mass{Z_i}$. A vertex $y\in U_0$ lies in $Z_i$ for a
+set of vertices $i\in I$ of mass $\frac a2-\delta(y)$. Therefore
+\[
+ \int_{i\in I}\Bigl(\int_{Z_i}(\delta+t)-t^2\Bigr)=\int_{U_0}\Bigl(\frac a2-\delta\Bigr)(\delta+t)-t^2a
+ =\int_{U_0}\Bigl(\frac{at}2+\delta\Bigl(\frac a2-t-\delta\Bigr)\Bigr)-t^2a\ge\mass{U_0}\frac{at}2-t^2a\ge0 .
+\]
+So there is $i\in I$ with $\int_{Z_i}\delta\ge t(t-z_i)$. If $z_i\ge t$, let $h=\frac t{z_i}Z_i$; then $E(h)=0\le\int h\delta$.
+If $z_i<t$, let $h$ be equal to $1$ on $Z_i$ and to $(t-z_i)/(\mass{U_0}-z_i)\in[0,1]$ on $U_0\setminus Z_i$. Then $\mass h=t$,
+and since $Z_i$ spans no edges,
+\[
+ E(h)\le z_i(t-z_i)+\half(t-z_i)^2\le t(t-z_i)\le\int_{Z_i}\delta\le\int h\delta .
+\]
+
+Now let $g=U_++h$. It has values in $[0,1]$ because $h$ vanishes on $U_+$, it vanishes on $I$, and $\mass g=\lambda+t=r$. By
+\eqref{eq:trivial} the edges that meet $U_+$ contribute at most $e(U_+,g)\le\lambda r\le\int_{U_+}\delta$ to $E(g)$. So
+$E(g)\le\int_{U_+}\delta+E(h)\le\int g\delta$.
+\end{proof}
+
+% Lean: Erdos128.WG.indep_lt (lean/Erdos128/Independent.lean)
+\begin{proposition}\label{prop:independent}
+Under \eqref{eq:H} every independent set has mass less than $\frac25$.
+\end{proposition}
+\begin{proof}
+Let $I$ be an independent set of maximum mass $a$, and suppose that $a\ge\frac25$. As $E(I)=0$, we have $a<\half$ by
+\eqref{eq:scaled}. Take $g$ from Lemma~\ref{lem:g}. Then $I+g$ is a fractional half and
+$e(I,g)=\int g(\frac a2-\delta)=\half a(\half-a)-\int g\delta$. So
+\[
+ E(I+g)=e(I,g)+E(g)\le\tfrac12a\bigl(\tfrac12-a\bigr)\le\tfrac12\cdot\tfrac25\cdot\tfrac1{10}=\tfrac1{50},
+\]
+contrary to \eqref{eq:H}.
+\end{proof}
+
+% Lean: Erdos128.WG.d_lt (lean/Erdos128/Independent.lean)
+\begin{corollary}\label{cor:degree}
+Under \eqref{eq:H} we have $\mass{N(v)}<\frac25$ for every $v\in V$.
+\end{corollary}
+\begin{proof}
+The set $N(v)$ is independent.
+\end{proof}
+
+\subsection{Density}
+We quote the last fact from the companion paper.
+
+% Lean: Erdos128.WG.not_dense (lean/Erdos128/Final.lean); it says that 2/5 - 2E(V) <= 1/250 contradicts (*)
+\begin{proposition}\label{prop:density}
+Under \eqref{eq:H} we have $E(V)<\frac15-\frac1{500}=0.198$.
+\end{proposition}
+\begin{proof}
+By~\cite[Theorem~A.1]{Window}, if $2E(V)\ge\frac25-\frac1{250}$, then some fractional half $f$ satisfies
+$E(f)\le\frac1{50}$.
+\end{proof}
+
+For the uniform measure this says that a triangle-free graph with at least $0.198\,n^2$ edges has a sparse half. Norin and
+Yepremyan~\cite[Theorem~1.2]{NorinYepremyan} proved this for at least $(\frac15-\gamma)n^2$ edges with some $\gamma>0$. For
+other explicit constants, some of them smaller than $0.198$, see the references in~\cite[Appendix~A]{Window}. We use
+$0.198$ because a self-contained proof is available there. That proof has also been verified in Lean, as a part of the
+development described in Section~\ref{sec:formal}.

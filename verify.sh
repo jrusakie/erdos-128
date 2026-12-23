@@ -20,9 +20,10 @@ import re
 import sys
 
 report = open(sys.argv[1], encoding="utf-8").read()
-found = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", report)
+found = re.findall(r"'(\S+)' depends on axioms: \[([^\]]*)\]", report)
 names = {name for name, _ in found}
-needed = {"Erdos128.sparse_half_of_indep", "Erdos128.weighted_sparse_half_of_indep", "Erdos128.WG.petersen_local"}
+needed = {"Erdos128.sparse_half_of_indep", "Erdos128.weighted_sparse_half_of_indep", "Erdos128.WG.petersen_local",
+          "Erdos128.Vega.vega_sparse_half", "Erdos128.Vega.vega_weighted_sparse_half"}
 if not needed <= names:
     raise SystemExit("Missing conclusion in the axiom report")
 for name, axioms in found:

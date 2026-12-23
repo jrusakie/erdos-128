@@ -1,7 +1,7 @@
 import Erdos128
 
 /-!
-# The numbered statements of the paper
+# The numbered statements of the papers
 
 One line per numbered statement (see `CORRESPONDENCE.md`).  Run `lake env lean CheckStatements.lean`:
 each line must report only `propext`, `Classical.choice` and `Quot.sound`.
@@ -84,3 +84,27 @@ open Erdos128 Erdos128.WG
 #print axioms Erdos128.ineq_P2                         -- inequality (P2)
 #print axioms Erdos128.ineq_P3                         -- inequality (P3)
 #print axioms Erdos128.ineq_P4                         -- inequality (P4)
+
+/-! The paper on Vega graphs (`vega.pdf`).  The lemmas that are missing here are `private` in their files.  The
+theorems below depend on them. -/
+
+#print axioms Erdos128.Vega.vega_sparse_half                -- Theorem 1.1
+#print axioms Erdos128.Vega.vega_weighted_sparse_half       -- Theorem 1.2
+#print axioms Erdos128.WG.rounding                          -- Lemma 2.1
+#print axioms Erdos128.WG.mantel                            -- Lemma 2.2
+#print axioms Erdos128.WG.indep_exists_g                    -- Lemma 2.3
+#print axioms Erdos128.WG.indep_exists_h                    -- Lemma 2.3
+#print axioms Erdos128.WG.indep_lt                          -- Proposition 2.4
+#print axioms Erdos128.WG.d_lt                              -- Corollary 2.5
+#print axioms Erdos128.WG.not_dense                         -- Proposition 2.6
+#print axioms Erdos128.Vega.LV.no_triangle                  -- Lemma 3.1
+#print axioms Erdos128.Vega.sparse_half_of_line             -- Proposition 3.3
+#print axioms Erdos128.Vega.target_of_line                  -- Proposition 3.3
+#print axioms Erdos128.Vega.exists_P2                       -- Proposition 3.8
+#print axioms Erdos128.Vega.not_dense                       -- Theorem 3.9
+#print axioms Erdos128.Vega.sparse_half                     -- Theorem 3.9
+#print axioms Erdos128.Vega.rotation_row                    -- Theorem 4.1
+#print axioms Erdos128.Vega.rotation_seq                    -- Lemma 4.7
+#print axioms Erdos128.Vega.not_P2                          -- Theorem 5.1
+#print axioms Erdos128.Vega.half_real                       -- Lemma 5.2
+#print axioms Erdos128.Vega.run_sound                       -- Proposition 5.3
