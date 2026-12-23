@@ -1,0 +1,124 @@
+\section{Splittings, and a dichotomy}\label{sec:dichotomy}
+
+We keep the assumptions and the notation of Section~\ref{sec:sides}, and we put
+\[
+ \omega=4\cdot10^{-9},\qquad\zeta=26\cdot10^{-11},\qquad\lambda=2\cdot10^{-8},\qquad T=2\cdot10^{-6}.
+\]
+
+\begin{lemma}\label{lem:split}
+Let $z\in C$. There is a partition $C=S_1\sqcup S_2$ with $K_z\subseteq S_1$ and $\Pi_z\subseteq S_2$ such that
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $S_2$ is independent and $E(S_1)\le\zeta$;
+\item $\mass{H_w\cap H_z}\le\frac12\mass{H_z}+\omega$ for $w\in S_1$, and
+$\mass{H_w\cap H_z}\ge\frac12\mass{H_z}-\omega$ for $w\in S_2$;
+\item $n(z)+\min(\mass{S_1},\frac3{10}-\xi)\le\frac25+\lambda$ and
+$\mass{\Pi_z}+\min(\mass{S_2},\frac3{10}-\xi)\le\frac25+\lambda$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $h=\mass{H_z}$ and $t(w)=\mass{H_w\cap H_z}$. For $i\in I$, $k\in\{1,\dots,20000\}$ and
+$\omega_k=2\xi k\le\omega$ let $S_2$ be the set of all $w\in C$ with $t(w)>\frac h2+\omega_k$, or with
+$|t(w)-\frac h2|\le\omega_k$ and $w\sim i$, and let $S_1=C\setminus S_2$. Then (b) holds. If $w\in K_z$, then
+$t(w)=0$; if $w\in\Pi_z$, then $t(w)\ge\frac15-3\xi>\frac h2+\omega_k$. So $K_z\subseteq S_1$ and
+$\Pi_z\subseteq S_2$.
+
+(a) Adjacent vertices $w,w'$ of $C$ satisfy $t(w)+t(w')\le h$, and two neighbours of $i$ are not adjacent. So $S_2$
+is independent. Let $w\sim w'$ in $S_1$. By \eqref{eq:trace} the disjoint sets $H_w$ and $H_{w'}$ cover $I$ up to a
+set of mass at most $2\xi$, so $t(w)+t(w')\ge h-2\xi$. Hence they do not both satisfy $t<\frac h2-\omega_k$. If
+$t(w)<\frac h2-\omega_k\le t(w')$, then
+\[
+ t(w)\in\bigl[\tfrac h2-\omega_k-2\xi,\tfrac h2-\omega_k\bigr),\qquad
+ t(w')\in\bigl(\tfrac h2+\omega_k-2\xi,\tfrac h2+\omega_k\bigr].
+\]
+The $40000$ subsets of $C$ defined by these conditions, for $k\le20000$, are pairwise disjoint, and
+$\mass C\le1-a\le0.61$. So we can fix $k$ such that the masses of the two sets for this $k$ add up to at most
+$\frac{0.61}{20000}$, and then the edges of this kind have weight at most
+$\frac14\bigl(\frac{0.61}{20000}\bigr)^2\le2.4\cdot10^{-10}$, for every $i$. If both $t(w)$ and $t(w')$ are at least
+$\frac h2-\omega_k$, then neither $w$ nor $w'$ is adjacent to $i$, so $i$ belongs to the part of $I$ that is not covered.
+Integrating the weight of these edges over $i\in I$ we get at most $2\xi E(C)$, which is at most $\frac12\xi$ by
+Lemma~\ref{lem:mantel}. So for some $i\in I$ it is at most $2\xi$. For these $i$ and $k$ we have
+$E(S_1)\le\zeta$.
+
+(c) Let $u=\min(\mass{S_1},\frac3{10}-\xi)$. By Lemma~\ref{lem:sides}(b), $n(z)\le u$. Let $s$ be equal to $1$ on
+$K_z$ and to a constant in $[0,1]$ on $S_1\setminus K_z$, with $\mass s=u$. Then $E(s)\le\zeta$, and
+Lemma~\ref{lem:star} with $H=H_z$ gives $\int s\mass{N(\cdot)\cap(I\setminus H_z)}\le\frac1{25}+\xi+3\zeta$. The
+integrand is at least $\frac15-\xi$ on $K_z$, and at least $\frac1{10}-2\xi-\omega$ on $S_1$ by (b). So
+\[
+ \tfrac15n(z)+\tfrac1{10}(u-n(z))\le\tfrac1{25}+2\xi+3\zeta+\tfrac3{10}\omega,
+\]
+and $n(z)+u\le\frac25+20\xi+30\zeta+3\omega\le\frac25+\lambda$. The second inequality is proved in the same way
+with $\Pi_z$, $S_2$ and $H=I\setminus H_z$; here $\mass{H_w\cap H_z}\ge\frac15-3\xi$ on $\Pi_z$.
+\end{proof}
+
+\begin{lemma}\label{lem:cut}
+If $x\colon C\to[0,1]$ and $\mass x\le\frac1{10}-\chi$, then $E(C-x)>\frac1{50}$. In particular $C\ne\emptyset$.
+\end{lemma}
+\begin{proof}
+The function $f=B+C-x$ has values in $[0,1]$ and $\mass f=1-a-\mass X-\mass x\ge\half$. So $E(f)>\frac1{50}$ by
+\eqref{eq:H}. As $B$ is independent and there are no edges between $B$ and $C$, $E(f)=E(C-x)$. For $x=0$ we get
+$E(C)>\frac1{50}$.
+\end{proof}
+
+\begin{proposition}\label{prop:dichotomy}
+Either $n(w)\le\frac1{10}+T$ for all $w\in C$, or there is a vertex $z\in C$ with $n(z)\ge\frac15-T$ and
+$\mass{\Pi_z}\ge\frac15-10^{-6}$.
+\end{proposition}
+\begin{proof}
+Let $z\in C$ maximise $n(z)$, and suppose that $n(z)=\frac1{10}+\tau$ with $\tau>T$. Let
+$\mass{\Pi_z}=\frac1{10}+\tau'$. Take $S_1,S_2$ from Lemma~\ref{lem:split}, and put
+\[
+ t=n(z),\quad p=\mass{\Pi_z},\quad R_1=S_1\setminus K_z,\quad R_2=S_2\setminus\Pi_z,\quad
+ \alpha=\tfrac15-t=\tfrac1{10}-\tau,\quad\beta=\tfrac15-p=\tfrac1{10}-\tau' .
+\]
+By Lemma~\ref{lem:sides}(b), $\tau\le\frac1{10}+7\xi$ and $\tau'\le\frac1{10}+9\xi$.
+
+\emph{Edges.} For $\vartheta,\vartheta'\in[0,1]$ we have
+\begin{equation}\label{eq:edges}
+ E(C-\vartheta\,\Pi_z-\vartheta'R_1)\le(1-\vartheta)pt+\zeta+(1-\vartheta')\,e(R_1,R_2).
+\end{equation}
+Indeed, $S_2$ is independent, and by Lemma~\ref{lem:sides}(c) all neighbours in $C$ of a vertex of $K_z$ lie in $\Pi_z$. So
+an edge of $C$ meets $\Pi_z$, or lies in $S_1$, or joins $R_1$ to $R_2$. By the maximality of $n(z)$ the edges of the first
+kind contribute at most $(1-\vartheta)\int_{\Pi_z}n\le(1-\vartheta)pt$, and those of the second kind contribute at most
+$E(S_1)\le\zeta$.
+
+Let $w\in C$. By Lemma~\ref{lem:IV}, $\mass{K_w\setminus\Pi_z}\le\beta+\rho$ if
+$\mass{H_w\cap H_z}\le\frac12\mass{H_z}$, and $\mass{K_w\setminus K_z}\le\alpha+\rho$ otherwise. If $t\ge p$, then
+$\alpha\le\beta$, so $\mass{N(w)\cap R_2}\le\beta+\rho$ for every $w\in R_1$. If $t<p$, then
+$\mass{N(w)\cap R_1}\le\alpha+\rho$ for every $w\in R_2$. Hence
+\begin{equation}\label{eq:R1R2}
+ e(R_1,R_2)\le\mass{R_1}(\beta+\rho)\ \text{ if }t\ge p,\qquad
+ e(R_1,R_2)\le\mass{R_2}(\alpha+\rho)\ \text{ if }t<p .
+\end{equation}
+As $t>\frac1{10}+T>\frac1{10}+\lambda+\xi$, the minimum in the first inequality of Lemma~\ref{lem:split}(c) is not
+$\frac3{10}-\xi$. So $\mass{S_1}\le\frac25+\lambda-t$, that is, $\mass{R_1}\le2\alpha+\lambda$. In the same way,
+$\mass{R_2}\le2\beta+\lambda$ if $p>\frac1{10}+T$, in particular if $p>t$.
+
+\emph{Case 1: $p\ge\frac1{10}-\chi$.} We apply Lemma~\ref{lem:cut} to $x=\vartheta\,\Pi_z$ with
+$\vartheta p=\frac1{10}-\chi$. By \eqref{eq:edges} and \eqref{eq:R1R2},
+\[
+ \tfrac1{50}<(\tau'+\chi)\bigl(\tfrac1{10}+\tau\bigr)+\zeta+P,\qquad
+ P=(2\alpha+\lambda)(\beta+\rho)\ \text{ or }\ P=(2\beta+\lambda)(\alpha+\rho).
+\]
+As $2\alpha\beta=\frac1{50}-\frac15(\tau+\tau')+2\tau\tau'$, both possibilities give
+\begin{equation}\label{eq:gamma}
+ \frac\tau5(1-10\tau')+\frac{\tau'}{10}(1-10\tau)
+ <\gamma:=0.201\chi+0.101\lambda+0.2\rho+\zeta+10\xi<1.71\cdot10^{-7}.
+\end{equation}
+If $-\chi\le\tau'\le\frac1{20}$, then the left-hand side is at least $\frac\tau{10}-\frac\chi{10}-\xi$, so
+$\tau<10\gamma+\chi+10\xi<T$, a contradiction. So $\tau'>\frac1{20}$. The first term in \eqref{eq:gamma} is at
+least $-2\xi$, so $1-10\tau<200(\gamma+2\xi)$ and $\tau>0.0999$. The second term is at least $-\xi$, so
+$1-10\tau'<51(\gamma+\xi)<10^{-5}$ and $\tau'>\frac1{10}-10^{-6}$. Using this in the second term we get
+$1-10\tau<101(\gamma+2\xi)<2\cdot10^{-5}$. This is the second alternative.
+
+\emph{Case 2: $p<\frac1{10}-\chi$.} Then $\tau'=-u$ with $u>\chi$, and $t>p$. We apply Lemma~\ref{lem:cut} to
+$x=\Pi_z+\vartheta'R_1$ with $\vartheta'\mass{R_1}=\min(\mass{R_1},u-\chi)$. By \eqref{eq:edges}, \eqref{eq:R1R2}
+and the maximality of $n(z)$,
+\[
+ \tfrac1{50}<\zeta+\bigl(\mass{R_1}-u+\chi\bigr)^+\min\bigl(\tfrac1{10}+\tau,\ \tfrac1{10}+u+\rho\bigr),
+ \qquad\mass{R_1}\le\tfrac15-2\tau+\lambda .
+\]
+The first term of the minimum gives $\frac u{10}<\zeta+(\lambda+\chi)(\frac1{10}+\tau)$, hence
+$u<4.5\cdot10^{-7}$. Then the second term gives
+$\frac\tau5<\zeta+\frac u{10}+\frac\rho5+(\lambda+\chi)(\frac1{10}+u+\rho)$, hence
+$\tau<5\zeta+\frac u2+\rho+0.51(\lambda+\chi)<10^{-6}<T$, a contradiction.
+\end{proof}

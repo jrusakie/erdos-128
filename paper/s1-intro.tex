@@ -1,0 +1,81 @@
+\section{Introduction}
+
+A \emph{sparse half} of a graph on $n$ vertices is a set of $\lfloor n/2\rfloor$ vertices spanning at most $n^2/50$
+edges. Erd\H{o}s~\cite{Erdos1976} conjectured that every triangle-free graph has a sparse half. This is problem \#128
+in the list of Erd\H{o}s problems maintained by T.~Bloom. The constant $1/50$ would be best possible, as shown by the
+balanced blow-ups of the pentagon and of the Petersen graph.
+
+Keevash and Sudakov~\cite{KeevashSudakov} proved the conjecture for graphs with at least $n^2/5$ edges. Norin and
+Yepremyan~\cite{NorinYepremyan} extended this to at least $(\frac15-\gamma)n^2$ edges for some $\gamma>0$, and they
+proved the conjecture for graphs that are close to a balanced blow-up of the Petersen graph.
+Razborov~\cite[Corollary~3.7]{Razborov} proved it for graphs with an independent set of size at least $\frac25n$. The
+balanced blow-ups of the pentagon and of the Petersen graph both have independence number $\frac25n$, so this theorem
+covers both families of extremal examples. Section~5 of~\cite{Razborov} asks for an extension to independent sets of
+size at least $(\frac25-\varepsilon)n$ for a fixed $\varepsilon>0$. We prove the following.
+
+\begin{theorem}\label{thm:main}
+Let $G$ be a triangle-free graph on $n$ vertices with an independent set of size at least
+$\bigl(\frac25-10^{-23}\bigr)n$. Then $G$ has a set of $\lfloor n/2\rfloor$ vertices spanning at most $n^2/50$ edges.
+\end{theorem}
+
+As neighbourhoods in a triangle-free graph are independent, the conclusion holds in particular for graphs with a vertex
+of degree at least $(\frac25-10^{-23})n$.
+
+For $n<2\cdot10^{22}$ the theorem says no more than Razborov's result: if an independent set $I$ has at least
+$(\frac25-10^{-23})n$ vertices, then the integer $5|I|$ is larger than $2n-1$, so $|I|\ge\frac25n$. The weighted version,
+Theorem~\ref{thm:weighted} below, has no such restriction.
+
+\subsection*{Earlier answers to Razborov's question}
+That \emph{some} $\varepsilon>0$ has the required property was established before this work, in several documents that
+have appeared since November 2026 and that, as far as we know, have not been refereed. D.~Blair~\cite{Blair} posted a
+proof in Lean. A note by J.~Ferguson~\cite{Ferguson} of the same day determines the triangle-free graphons with
+independence density $\frac25$ that are extremal for the conjecture (they are the balanced blow-ups of the pentagon and
+of the Petersen graph) and deduces the existence of $\varepsilon$ from compactness and the theorems of Norin and
+Yepremyan. Another Lean proof was posted by L.~Rodriguez~\cite{Rodriguez}. The same classification and other compactness
+proofs were given by J.~N\'u\~nez Gallego-Albertos~\cite{Nunez} and M.~L.~van Diest~\cite{vanDiest}. These arguments do
+not produce a value of $\varepsilon$. Two explicit values have been mentioned. In the message with which he posted his note,
+Ferguson announces a separate quantitative supplement that gives $\varepsilon=10^{-2560}$; we have not found this supplement. A
+finite argument for independent sets of size at least $(\frac25-\frac15\cdot10^{-240})n$ was begun in pull request \#308130
+of~\cite{OMA} (17 December 2026), but the case of nearly complementary pairs is reduced there to a stability statement that is
+left open. We have not verified the proofs in these documents, and we do not use them.
+
+What is new here, to our knowledge, is a complete proof with an explicit constant. It is finite: it uses neither graph
+limits nor regularity, and the error bounds are carried through all steps. The overall structure of the second half of our
+proof (complementary pairs of vertex types, and a parity condition for the resulting atoms of the independent set) is a
+quantitative version of the structure that appears in the exact classification; see~\cite{Ferguson,Nunez}.
+
+The value $10^{-23}$ is not optimised. Most of the loss comes from Sections~\ref{sec:outside} and~\ref{sec:sides},
+where a bound on the total deviation from the extremal structure is turned into a bound for all vertices outside a small
+set, and where one square root is lost.
+
+\subsection*{The weighted statement}
+Let $G$ be a graph with vertex set $V$ and let $\mu$ be a probability measure on $V$. A \emph{fractional half} is a
+function $f\colon V\to[0,1]$ with $\sum_v\mu(v)f(v)=\half$, and
+$E(f)=\sum_{uv\in E(G)}\mu(u)\mu(v)f(u)f(v)$.
+
+\begin{theorem}\label{thm:weighted}
+Let $G$ be a finite triangle-free graph and let $\mu$ be a probability measure on $V(G)$. If some independent set has
+measure at least $\frac25-10^{-23}$, then some fractional half $f$ satisfies $E(f)\le\frac1{50}$.
+\end{theorem}
+
+Theorem~\ref{thm:main} follows from Theorem~\ref{thm:weighted}, applied to the uniform measure, and from the rounding
+Lemma~\ref{lem:rounding}.
+
+\subsection*{Outline}
+We assume that every fractional half spans more than $\frac1{50}$, and that an independent set $I$ of maximum mass has
+mass $\frac25-\nu$ with $0<\nu\le10^{-23}$. In the balanced blow-up of the Petersen graph every vertex outside an
+independent set of mass $\frac25$ sees exactly half of this set, and in the balanced blow-up of the pentagon every such vertex
+sees half of it or all of it. In Section~\ref{sec:outside} we show that,
+outside a set $X$ of mass at most $2\cdot10^{-7}$, the vertices not in $I$ split into a set $B$ of vertices that see more
+than half of $I$ and a set $C$ of vertices whose neighbourhood in $I$ has mass $\frac15\pm10^{-13}$. Adjacent vertices of
+$C$ have almost complementary neighbourhoods in $I$. In Section~\ref{sec:sides} we use this to define, for every vertex
+$z\in C$, the side of $z$ and the opposite side, and to bound them. In Section~\ref{sec:dichotomy} we extend them to a partition
+of $C$ into two sides, and we prove the main dichotomy: either all vertices of $C$ have
+degree at most $\frac1{10}+2\cdot10^{-6}$ inside $C$, or there is a vertex $z$ for which the two sides are almost as large
+as in the pentagon. In the second case the density of the graph is almost $\frac25$, and the conjecture is known in this range
+(Section~\ref{sec:pentagon}). In the first case $C$ contains three edges whose neighbourhoods in $I$ are in general
+position (Section~\ref{sec:select}). They define eight atoms of $I$, four of which turn out to be negligible, and the other four
+atoms together with the six neighbourhoods in $C$ form an approximate Petersen graph (Section~\ref{sec:atoms}). Finally we
+prove a local theorem with explicit bounds at the balanced blow-up of the Petersen graph (Section~\ref{sec:local}).
+Appendix~\ref{sec:dense} contains, for completeness, a proof of the statement on dense graphs that is used in
+Section~\ref{sec:pentagon}.

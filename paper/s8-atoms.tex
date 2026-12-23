@@ -1,0 +1,114 @@
+\section{An approximate Petersen graph}\label{sec:atoms}
+
+We keep the assumptions and the notation of Sections~\ref{sec:sides}--\ref{sec:select}. Let $\mathcal P$ be the set of the
+ten two-element subsets of $\{0,1,2,3,4\}$. The Petersen graph is the graph on $\mathcal P$ in which $x\sim y$ if and only
+if $x\cap y=\emptyset$. In this section we prove the following.
+
+\begin{proposition}\label{prop:petersen}
+There are pairwise disjoint sets $Q_x\subseteq V$ $(x\in\mathcal P)$ with $\mass{Q_x}\le0.101$ such that
+\[
+ \sum_{x\in\mathcal P}\bigl(\tfrac1{10}-\mass{Q_x}\bigr)^+\le2\cdot10^{-4}
+ \qquad\text{and}\qquad
+ \sum_{\{x,y\}:\,x\sim y}\bigl(\mass{Q_x}\mass{Q_y}-e(Q_x,Q_y)\bigr)\le3.5\cdot10^{-6}.
+\]
+\end{proposition}
+
+Take $z_j,y_j$ $(j=1,2,3)$ from Proposition~\ref{prop:select}, and put
+\[
+ H_{j,+}=H_{z_j},\qquad H_{j,-}=H_{y_j},\qquad K_{j,+}=K_{y_j},\qquad K_{j,-}=K_{z_j}.
+\]
+As $z_j\sim y_j$, the sets $H_{j,+}$ and $H_{j,-}$ are disjoint and by \eqref{eq:trace} they cover $I$ up to a set
+of mass at most $2\xi$. Let $z_{j,+}=z_j$ and $z_{j,-}=y_j$; so $H_{j,s}$ is the trace of $z_{j,s}$, and $K_{j,s}$ is the
+set of the neighbours of $z_{j,-s}$ in $C$. If $w\in K_{j,s}$, then $w\sim z_{j,-s}$, so $H_w$ is disjoint from
+$H_{j,-s}$, and
+\begin{equation}\label{eq:fill}
+ \mass{H_{j,s}\setminus H_w}\le2\xi\qquad(w\in K_{j,s}).
+\end{equation}
+Proposition~\ref{prop:select} and \eqref{eq:trace} imply that
+\begin{equation}\label{eq:marginal}
+ \tfrac3{40}-7\xi\le\mass{H_{j,s}\cap H_{k,s'}}\le\tfrac18+7\xi\qquad(j\ne k;\ s,s'\in\{+,-\}).
+\end{equation}
+
+\begin{lemma}\label{lem:classes6}
+The six sets $K_{j,s}$ are pairwise disjoint, $\mass{K_{j,+}}=\frac1{10}+T-D(y_j)$,
+$\mass{K_{j,-}}=\frac1{10}+T-D(z_j)$, and
+$\sum_{j}\bigl(\mass{K_{j,+}}\mass{K_{j,-}}-e(K_{j,+},K_{j,-})\bigr)\le2.02\cdot10^{-6}$.
+\end{lemma}
+\begin{proof}
+The masses are clear, and $K_{j,+}\cap K_{j,-}=\emptyset$ because $z_j\sim y_j$. If $w\in K_{j,s}\cap K_{k,s'}$
+with $j\ne k$, then \eqref{eq:fill} and \eqref{eq:marginal} give
+$\mass{H_w}\ge\mass{H_{j,s}\cup H_{k,s'}}-4\xi\ge\frac25-\frac18-13\xi$, contrary to \eqref{eq:trace}. For
+$w\in K_{z_j}$ both $K_w$ and $K_{y_j}$ are contained in $\Pi_{z_j}$ by Lemma~\ref{lem:sides}(c). So
+$\mass{K_{y_j}\setminus N(w)}\le\mass{\Pi_{z_j}}-n(w)\le D(w)+23\cdot10^{-7}$ by Lemma~\ref{lem:deficit}(a).
+Integrating over the three disjoint sets $K_{z_j}$ and using Lemma~\ref{lem:deficit}(b), we get at most
+$13\cdot10^{-7}+0.31\cdot23\cdot10^{-7}$.
+\end{proof}
+
+For $\eta\in\{+,-\}^3$ let $I_\eta=H_{1,\eta_1}\cap H_{2,\eta_2}\cap H_{3,\eta_3}$. These eight \emph{atoms} are
+pairwise disjoint, and they cover $I$ up to a set of mass at most $6\xi$.
+
+\begin{lemma}\label{lem:dead}
+Let $O_1=1.71\cdot10^{-5}$. For every $\varepsilon\in\{+,-\}^3$ at least one of the atoms
+$I_\varepsilon,I_{-\varepsilon}$ has mass at most $O_1$.
+\end{lemma}
+\begin{proof}
+Let $S_\varepsilon=K_{1,\varepsilon_1}\cup K_{2,\varepsilon_2}\cup K_{3,\varepsilon_3}$. This set is independent:
+two vertices of the same $K_{j,s}$ have a common neighbour, and if $w\in K_{j,\varepsilon_j}$,
+$w'\in K_{k,\varepsilon_k}$ with $j\ne k$, then by \eqref{eq:fill} each of $H_w,H_{w'}$ contains
+$H_{j,\varepsilon_j}\cap H_{k,\varepsilon_k}$ up to a set of mass $2\xi$, so they meet by \eqref{eq:marginal}. If
+$i\in I_\eta$ and $\eta_j=-\varepsilon_j$, then $i$ and all the vertices of $K_{j,\varepsilon_j}$ are adjacent to
+$z_{j,-\varepsilon_j}$, so $i$ has no neighbour in $K_{j,\varepsilon_j}$. With \eqref{eq:ntenth},
+\begin{equation}\label{eq:atomcost}
+ \mass{N(i)\cap S_\varepsilon}\le\bigl(\tfrac1{10}+T\bigr)\cdot\#\{j:\eta_j=\varepsilon_j\}
+ \qquad(i\in I_\eta).
+\end{equation}
+Let $d=\frac3{10}-\mass{S_\varepsilon}$, and let $d'$ be the same number for $-\varepsilon$. By
+Lemma~\ref{lem:classes6} and Proposition~\ref{prop:select}, $d+d'\le25\cdot10^{-6}-6T=13\cdot10^{-6}$. As the
+assertion is symmetric in $\pm\varepsilon$, we may assume that $d\le6.5\cdot10^{-6}$. For $k=0,1,2,3$ let $a_k$ be the
+total mass of the atoms $I_\eta$ with exactly $k$ indices $j$ such that $\eta_j=\varepsilon_j$. So
+$a_0=\mass{I_{-\varepsilon}}$ and $a_3=\mass{I_\varepsilon}$. By \eqref{eq:marginal}, $a_3\le\frac18+7\xi$, hence
+$a_0+a_1+a_2>0.27$. Let $F\colon I\to[0,1]$ have mass $v=\frac12-\mass{S_\varepsilon}=\frac15+d$ and fill the atoms
+in the order of increasing $k$. Then $S_\varepsilon+F$ is a fractional half, so $e(S_\varepsilon,F)>\frac1{50}$ by
+\eqref{eq:H}. In particular $v>a_0$.
+
+If $v\le a_0+a_1$, then \eqref{eq:atomcost} gives $(v-a_0)(\frac1{10}+T)>\frac1{50}$. Hence $v-a_0>\frac15-2T$ and
+$a_0<d+2T<O_1$.
+
+If $v>a_0+a_1$, then \eqref{eq:atomcost} gives $(a_1+2(v-a_0-a_1))(\frac1{10}+T)>\frac1{50}$. Hence
+$2a_0+a_1<2v-\frac15+2T=\frac15+2d+2T$. On the other hand $\sum_ka_k\ge\frac25-\nu-6\xi$ and
+$\sum_kka_k\le\sum_j\mass{H_{j,\varepsilon_j}}\le\frac35+3\xi$, so
+$2a_0+a_1-a_3=\sum_k(2-k)a_k\ge\frac15-2\nu-15\xi$. Therefore $a_3<2d+2T+2\nu+15\xi<O_1$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:petersen}]
+We call $\eta\in\{+,-\}^3$ \emph{dead} if $\mass{I_\eta}\le O_1$, and \emph{alive} otherwise. By
+Lemma~\ref{lem:dead} at least one of $\eta,-\eta$ is dead. Suppose that $\eta$ and $\eta'$ differ in exactly one
+coordinate, and let $j,k$ be the other two. The set $H_{j,\eta_j}\cap H_{k,\eta_k}$ is covered by
+$I_\eta\cup I_{\eta'}$ up to a set of mass $2\xi$, so by \eqref{eq:marginal} $\eta$ and $\eta'$ are not both dead.
+Now let $\eta$ be dead. Then its three neighbours in the cube $\{+,-\}^3$ are alive, so the antipodes of these
+neighbours are dead. These are the three vertices at distance two from $\eta$. The remaining vertices of the cube are
+neighbours of dead ones, so they are alive. Hence the dead vertices form one of the two parity classes. Exchanging the
+names of $z_3$ and $y_3$ if necessary, we may assume that
+\[
+ (+,+,+),\quad(+,-,-),\quad(-,+,-),\quad(-,-,+)
+\]
+are alive and the other four are dead. Let $A_0,A_1,A_2,A_3$ be the four alive atoms in this order.
+
+Every set $H_{j,s}$ contains exactly two alive and two dead atoms, and these cover it up to a set of mass $4\xi$. So by
+\eqref{eq:trace} the masses of the two alive atoms add up to a number in $[\frac15-5\xi-2O_1,\frac15+\xi]$. Any two alive
+atoms agree in exactly one coordinate, so this holds for any two of $A_0,\dots,A_3$. From
+$2\mass{A_l}=(\mass{A_l}+\mass{A_m})+(\mass{A_l}+\mass{A_n})-(\mass{A_m}+\mass{A_n})$ we get
+\[
+ \tfrac1{10}-2O_1-6\xi\le\mass{A_l}\le\tfrac1{10}+O_1+4\xi .
+\]
+Now we put $Q_{\{l,4\}}=A_l$ for $l=0,1,2,3$, and
+\begin{align*}
+ Q_{\{2,3\}}&=K_{1,+},&Q_{\{1,3\}}&=K_{2,+},&Q_{\{1,2\}}&=K_{3,+},\\
+ Q_{\{0,1\}}&=K_{1,-},&Q_{\{0,2\}}&=K_{2,-},&Q_{\{0,3\}}&=K_{3,-}.
+\end{align*}
+These ten sets are pairwise disjoint and have mass at most $0.101$. The sum of the numbers
+$(\frac1{10}-\mass{Q_x})^+$ is at most $4(2O_1+6\xi)+\sum_j(D(z_j)+D(y_j))\le1.7\cdot10^{-4}$. The $15$ edges of the
+Petersen graph are the three pairs $K_{j,+},K_{j,-}$, which are treated in Lemma~\ref{lem:classes6}, and the $12$ pairs
+that consist of a set $K_{j,s}$ and one of the two alive atoms contained in $H_{j,s}$. By \eqref{eq:fill} the
+latter contribute at most $6\cdot0.101\cdot2\xi$ to the second sum.
+\end{proof}

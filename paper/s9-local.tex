@@ -1,0 +1,107 @@
+\section{The local theorem at the Petersen graph}\label{sec:local}
+
+The next theorem does not use the assumptions of Section~\ref{sec:sides}. It says that a weighted triangle-free graph
+that is close to the balanced blow-up of the Petersen graph has a sparse half, with explicit bounds. Results of this
+kind are known. Norin and Yepremyan~\cite[Theorem~6.3]{NorinYepremyan} proved the existence of such a neighbourhood, and
+N\'u\~nez Gallego-Albertos~\cite[Theorem~1.3]{NunezPetersen} proved an explicit version with a linear gain in the
+distance, for graphons at $L^1$-distance at most $10^{-8}$. Other explicit versions, with bounds of a similar or smaller
+size on the weight of the exceptional edges, are contained in~\cite{Blair,Reznikov,Rodriguez,vanDiest}. We need larger bounds, because
+the errors in Proposition~\ref{prop:petersen} are of order $10^{-4}$ for the class sizes and of order $10^{-6}$ for the
+missing edges, and we give a direct proof. As in~\cite{NunezPetersen}, it uses the perturbations of the optimal halves of the
+Petersen graph.
+
+\begin{theorem}\label{thm:local}
+Let $G$ be a finite triangle-free graph with a probability measure $\mu$ on its vertex set $V$. Suppose that there are
+pairwise disjoint sets $Q_x\subseteq V$ $(x\in\mathcal P)$ as in Proposition~\ref{prop:petersen}. Then there is a
+fractional half $f$ with $E(f)\le\frac1{50}$.
+\end{theorem}
+\begin{proof}
+Suppose that \eqref{eq:H} holds. For $v\in V$ and $y\in\mathcal P$ let $\kappa_y(v)=\mass{N(v)\cap Q_y}$, and for
+$x\sim y$ let $M_{xy}=\mass{Q_x}\mass{Q_y}-e(Q_x,Q_y)\in[0,3.5\cdot10^{-6}]$. By hypothesis $\mass{Q_x}\ge0.0998$ for
+all $x$. If $y\sim y'$ in $\mathcal P$, then there are no edges between $N(v)\cap Q_y$ and $N(v)\cap Q_{y'}$, so
+\begin{equation}\label{eq:D1}
+ \kappa_y(v)\,\kappa_{y'}(v)\le M_{yy'}\le3.5\cdot10^{-6}\qquad(v\in V,\ y\sim y').
+\end{equation}
+
+\emph{Step 1: the classes.} For $x\in\mathcal P$ let $U_x$ be the set of all $v\in V$ with
+$\kappa_z(v)>\frac12\mass{Q_z}$ for each of the three neighbours $z$ of $x$. If $x\ne y$, then there are
+$z\sim x$ and $z'\sim y$ with $z\sim z'$, so \eqref{eq:D1} shows that $U_x\cap U_y=\emptyset$. If $x=y$ or
+$x\not\sim y$, then $x$ and $y$ have a common neighbour $z$; for $v\in U_x$ and $v'\in U_y$ both $N(v)$ and $N(v')$
+contain more than half of $Q_z$, so $v\not\sim v'$. Hence there are edges between $U_x$ and $U_y$ only if $x\sim y$.
+
+If $v\in Q_x\setminus U_x$, then $\kappa_z(v)\le\frac12\mass{Q_z}$ for some $z\sim x$. For a fixed $z$ the set of these $v$
+has mass at most $2M_{xz}/\mass{Q_z}$. So $\sum_x\mass{Q_x\setminus U_x}\le2\cdot\frac2{0.0998}\cdot3.5\cdot10^{-6}
+<1.41\cdot10^{-4}$. Since $\sum_x\mass{Q_x}\ge1-2\cdot10^{-4}$, it follows that
+\begin{equation}\label{eq:D2}
+ \sum_{x\in\mathcal P}\mass{U_x\setminus Q_x}\le1-\sum_x\mass{Q_x}+\sum_x\mass{Q_x\setminus U_x}\le3.41\cdot10^{-4}.
+\end{equation}
+Let $\mass{U_x}=\frac1{10}+\eta_x$, let $S=V\setminus\bigcup_xU_x$ and $s=\mass S$. Then $\sum_x\eta_x=-s$. Put
+\[
+ \Lambda=\sum_{x\in\mathcal P}|\eta_x|+s=2\sum_{x\in\mathcal P}\eta_x^-,\qquad\eta_x^-=\max(-\eta_x,0).
+\]
+As $\eta_x^-\le(\frac1{10}-\mass{Q_x})^++\mass{Q_x\setminus U_x}$, we have $\Lambda\le7\cdot10^{-4}$.
+
+\emph{Step 2: thirty halves.} Let $k\in\{0,\dots,4\}$. The six elements of $\mathcal P$ that do not contain $k$ form
+three pairs $x\sim x'$, $y\sim y'$, $z\sim z'$, and there are no other adjacencies among them. We fix $k$ and one of these
+six elements, and we call it $x$. For $v\in S$ let
+\[
+ A(v)=A_{k,x}(v)=\sum_{u\in\{x',y,y',z,z'\}}\mass{N(v)\cap U_u},\qquad
+ \beta_{k,x}(v)=\bigl(\tfrac1{10}-A(v)\bigr)^+ .
+\]
+Let $R=\{v\in S:A(v)\le\frac1{10}\}$, $\tau=\mass R$,
+$F=U_{x'}\cup U_y\cup U_{y'}\cup U_z\cup U_{z'}\cup R$ and $\varphi=\frac12-\mass F$. So
+\[
+ \varphi=-(\eta_{x'}+\eta_y+\eta_{y'}+\eta_z+\eta_{z'}+\tau),\qquad|\varphi|\le\Lambda .
+\]
+By Step~1 and Lemma~\ref{lem:mantel},
+$E(F)\le\mass{U_y}\mass{U_{y'}}+\mass{U_z}\mass{U_{z'}}+\int_RA+\frac14\tau^2$. If $\varphi\ge0$, let
+$f=F+\frac\varphi{\mass{U_x}}U_x$. This is a fractional half, and
+$E(f)\le E(F)+\varphi(\mass{U_{x'}}+\tau)$. If $\varphi<0$, let $f=F-\frac{|\varphi|}{\mass{U_y}}U_y$; then
+$E(f)\le(\mass{U_y}-|\varphi|)\mass{U_{y'}}+\mass{U_z}\mass{U_{z'}}+\int_RA+\frac14\tau^2$. We insert
+$\mass{U_u}=\frac1{10}+\eta_u$ and the formula for $\varphi$. In both cases the terms of first order add up to
+$-\frac1{10}\eta_{x'}-\frac1{10}\tau+\int_RA=-\frac1{10}\eta_{x'}-\int_S\beta_{k,x}$, and the terms of second order are at
+most
+\[
+ |\eta_y\eta_{y'}|+|\eta_z\eta_{z'}|+|\varphi|\bigl(\max(|\eta_{x'}|,|\eta_{y'}|)+\tau\bigr)+\tfrac14\tau^2
+ \le\tfrac14\Lambda^2+\Lambda^2+\tfrac14\Lambda^2 .
+\]
+So \eqref{eq:H} gives
+\begin{equation}\label{eq:star30}
+ \tfrac1{10}\eta_{x'}+\int_S\beta_{k,x}<\tfrac32\Lambda^2 .
+\end{equation}
+
+\emph{Step 3: a lower bound for $\beta$.} We claim that for every $v\in S$
+\begin{equation}\label{eq:benefit}
+ \sum_{k=0}^4\ \sum_{x\in\mathcal P:\,k\notin x}\beta_{k,x}(v)\ge0.45 .
+\end{equation}
+Let $N=\{y\in\mathcal P:\kappa_y(v)\ge\frac1{500}\}$. By \eqref{eq:D1} no two elements of $N$ are adjacent, that is, any
+two of them intersect. So all of them contain a common element $k_0$, or $N$ consists of the three two-element subsets of a
+three-element set. By \eqref{eq:D2}, $\mass{N(v)\cap U_y}\le\kappa_y(v)+\mass{U_y\setminus Q_y}$, and the sum of the last
+terms over all $y$ is at most $3.41\cdot10^{-4}$.
+
+In the first case let $k=k_0$. For each of the six possible $x$ we have
+$A_{k,x}(v)\le\frac5{500}+3.41\cdot10^{-4}<0.0104$, so the sum in \eqref{eq:benefit} is at least $6\cdot0.0896$.
+
+In the second case let $N=\{cd,ce,de\}$ and $\{0,\dots,4\}=\{a,b,c,d,e\}$. Then $N$ is the set of the neighbours of $ab$. As
+$v\notin U_{ab}$, there is an element of $N$, say $de$, with $\kappa_{de}(v)\le\frac12\mass{Q_{de}}\le0.0505$. The only
+element of $N$ that does not contain $c$ is $de$. So $A_{c,x}(v)\le0.0505+\frac4{500}+3.41\cdot10^{-4}<0.0589$ for the
+five elements $x\ne de$ that do not contain $c$, and $A_{c,de}(v)<0.0104$. In the same way $A_{d,ce}(v)<0.0104$ and
+$A_{e,cd}(v)<0.0104$. So the sum in \eqref{eq:benefit} is at least $5\cdot0.0411+3\cdot0.0896>0.45$.
+
+\emph{Step 4: conclusion.} Every element of $\mathcal P$ is the element $x'$ for exactly three pairs $(k,x)$. So
+\eqref{eq:star30} gives $\eta_u<15\Lambda^2$ for all $u\in\mathcal P$. Adding the thirty inequalities
+\eqref{eq:star30} and using \eqref{eq:benefit} we get
+\[
+ \tfrac3{10}\sum_u\eta_u+0.45\,s\le45\Lambda^2 .
+\]
+As $\sum_u\eta_u=-s$, this gives $s\le300\Lambda^2$. Therefore
+$\Lambda=2\sum_u\max(\eta_u,0)+2s\le300\Lambda^2+600\Lambda^2=900\Lambda^2$. As $\Lambda\le7\cdot10^{-4}<\frac1{900}$, it
+follows that $\Lambda=0$. But then \eqref{eq:star30} says that $0<0$, a contradiction.
+\end{proof}
+
+\begin{remark}
+If \eqref{eq:H} is replaced by $E(f)\ge\frac1{50}-m$ for every fractional half $f$, where $m\ge0$, then the same proof gives
+$\Lambda\le900\Lambda^2+600m$. As $900\Lambda\le0.63$, some fractional half satisfies $E(f)\le\frac1{50}-\Lambda/1700$. So
+there is a gain that is linear in the distance $\Lambda$ of the class sizes from the extremal ones;
+compare~\cite[Theorem~1.3]{NunezPetersen}. This remark is not used in the paper, and it is not part of the formalisation.
+\end{remark}

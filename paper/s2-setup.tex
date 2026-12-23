@@ -1,0 +1,111 @@
+\section{Fractional halves and independent sets}\label{sec:setup}
+
+Throughout, $G$ is a finite triangle-free graph with vertex set $V$ and $\mu$ is a probability measure
+on $V$. For $f\colon V\to\R$ and $A\subseteq V$ put $\mass f=\sum_v\mu(v)f(v)$ and
+$\int_Af=\sum_{v\in A}\mu(v)f(v)$, and for $f,g\colon V\to\R$ put
+\[
+ e(f,g)=\sum_{(u,v)\,:\,u\sim v}\mu(u)\mu(v)f(u)g(v),\qquad E(f)=\half e(f,f),
+\]
+where the sum runs over ordered pairs. The form $e$ is symmetric and bilinear. We identify a set with
+its indicator function; so $\mass A=\mu(A)$, $e(A,B)=\int_A\mass{N(\cdot)\cap B}$, and $E(A)$ is the
+weight of the edges inside $A$. A \emph{fractional half} is a function $f\colon V\to[0,1]$ with
+$\mass f=\half$. We write $t^+=\max(t,0)$.
+
+We shall use the following fact all the time: if $u\sim v$ and $A\subseteq V$, then $N(u)\cap A$ and
+$N(v)\cap A$ are disjoint, so $\mass{N(u)\cap A}+\mass{N(v)\cap A}\le\mass A$. In particular every
+neighbourhood is independent.
+
+\begin{lemma}[Rounding]\label{lem:rounding}
+Let $\mu$ be the uniform measure on a set $V$ of $n$ vertices, and let $f$ be a fractional half. There is
+a set $S$ of $\lfloor n/2\rfloor$ vertices with $E(S)\le E(f)$.
+\end{lemma}
+\begin{proof}
+Among the fractional halves $f'$ with $E(f')\le E(f)$ choose one with the least number of coordinates in
+$(0,1)$. Suppose that two of them, at $u\ne v$, lie in $(0,1)$, and let
+$f_t=f'+t(\mathbf 1_u-\mathbf 1_v)$. Then $\mass{f_t}=\half$, and $E(f_t)$ is a polynomial in $t$ of degree
+at most two whose quadratic coefficient is $-\mu(u)\mu(v)$ if $u\sim v$ and $0$ otherwise. So it is
+concave, and on the interval of all $t$ for which $f_t$ has values in $[0,1]$ its minimum is attained at an
+end point, where $f_t$ has fewer coordinates in $(0,1)$ than $f'$. This is a contradiction. As
+$\sum_vf'(v)=n/2$, either $n$ is even and $f'$ is the indicator of a set of $n/2$ vertices, or $n$ is odd,
+the only coordinate in $(0,1)$ is equal to $\half$, and deleting it leaves a set of $(n-1)/2$ vertices.
+\end{proof}
+
+\begin{lemma}[Mantel]\label{lem:mantel}
+If $g\ge0$, then $E(g)\le\frac14\mass g^2$.
+\end{lemma}
+\begin{proof}
+Let $d_g(v)=\sum_{u\sim v}\mu(u)g(u)$. If $u\sim v$ then $d_g(u)+d_g(v)\le\mass g$. Multiplying by
+$\mu(u)g(u)\mu(v)g(v)$ and summing over ordered adjacent pairs gives
+$2\int gd_g^2\le\mass g\,e(g,g)$. By the Cauchy--Schwarz inequality
+$e(g,g)^2=(\int gd_g)^2\le\mass g\int gd_g^2\le\half\mass g^2e(g,g)$; divide by $e(g,g)$ if it is positive.
+\end{proof}
+
+The proofs are by contradiction, from the following assumption. We shall always say where it is used.
+\begin{equation}\label{eq:H}
+ E(f)>\tfrac1{50}\qquad\text{for every fractional half }f .\tag{$*$}
+\end{equation}
+Under this assumption also $E(f)>\frac1{50}$ for every $f\colon V\to[0,1]$ with $\mass f\ge\half$, because
+$\frac1{2\mass f}f$ is a fractional half.
+
+The next two lemmas prepare Proposition~\ref{prop:independent}, which is a weighted version of a theorem of
+Razborov~\cite[Corollary~3.7]{Razborov}. The short proof follows the one published by F.~Italiano~\cite{Italiano}. We
+state the lemmas for a set $U$ that need not be independent, because we shall need this in Lemma~\ref{lem:N}.
+
+\begin{lemma}\label{lem:h}
+Let $U,M\subseteq V$ and $q>0$, let $u=\mass U>0$, and let $\delta(y)=\frac u2-\mass{N(y)\cap U}$ for
+$y\in M$. Suppose that $\mass M\ge2q$ and $0\le\delta\le\frac u2-q$ on $M$. Then there is a function
+$h\colon V\to[0,1]$ that vanishes outside $M$ with $\mass h=q$ and $E(h)\le\int h\delta$.
+\end{lemma}
+\begin{proof}
+For $i\in U$ let $Z_i=M\cap N(i)$, an independent set, and $z_i=\mass{Z_i}$. If $z_i\ge q$ for some
+$i\in U$, then $h=\frac q{z_i}Z_i$ works, since $E(h)=0$. Otherwise $z_i<q$ for all $i\in U$, and
+\begin{align*}
+ \int_{i\in U}\Bigl(\int_{Z_i}\delta-q(q-z_i)\Bigr)
+ &=\int_{M}\Bigl(\frac u2-\delta\Bigr)(\delta+q)-q^2u
+ =\int_{M}\Bigl(\frac{uq}2+\delta\Bigl(\frac u2-q-\delta\Bigr)\Bigr)-q^2u\\
+ &\ge\mass M\frac{uq}2-q^2u\ge0 .
+\end{align*}
+So there is $i\in U$ with $\int_{Z_i}\delta\ge q(q-z_i)$. Let $h$ be equal to $1$ on $Z_i$ and to
+$(q-z_i)/(\mass M-z_i)\in[0,1]$ on $M\setminus Z_i$. Then $\mass h=q$ and
+$E(h)\le z_i(q-z_i)+\half(q-z_i)^2\le q(q-z_i)\le\int_{Z_i}\delta\le\int h\delta$.
+\end{proof}
+
+\begin{lemma}\label{lem:g}
+Let $U\subseteq V$ with $\frac25\le u=\mass U<\half$, suppose that every independent set has mass at most
+$u$, and let $\delta(y)=\frac u2-\mass{N(y)\cap U}$. Then there is a function $g\colon V\to[0,1]$ that
+vanishes on $U$ with $\mass g=\half-u$ and $E(g)\le\int g\delta$.
+\end{lemma}
+\begin{proof}
+Let $r=\half-u\in(0,\frac1{10}]$. The set $\{y\notin U:\delta(y)<0\}$ is independent, so its mass is at
+most $u$, and $C=\{y\notin U:\delta(y)\ge0\}$ has mass at least $1-2u=2r$. Let
+$L=\{y\in C:\delta(y)\ge r\}$ and $l=\mass L$. If $l\ge r$, then $g=\frac rlL$ works, because
+$E(g)\le\half r^2\le\int g\delta$. Let $l<r$ and $q=r-l$. The set $M=C\setminus L$ has mass at least
+$2r-l\ge2q$, and $\delta+q\le2r\le\frac15\le\frac u2$ on $M$. Take $h$ from Lemma~\ref{lem:h} and
+$g=L+h$. The edges that meet $L$ contribute at most $l\mass g=lr\le\int_L\delta$ to $E(g)$, so
+$E(g)\le\int_L\delta+E(h)\le\int g\delta$.
+\end{proof}
+
+\begin{proposition}\label{prop:independent}
+Under \eqref{eq:H} every independent set has mass less than $\frac25$.
+\end{proposition}
+\begin{proof}
+Let $I$ be an independent set of maximum mass $a$ and suppose that $a\ge\frac25$. As $E(I)=0$, we have
+$a<\half$ by \eqref{eq:H}. Take $g$ from Lemma~\ref{lem:g} with $U=I$. Then $I+g$ is a fractional half and
+\[
+ E(I+g)=e(I,g)+E(g)=\tfrac12a(\tfrac12-a)-\int g\delta+E(g)\le\tfrac12a(\tfrac12-a)\le\tfrac1{50},
+\]
+contrary to \eqref{eq:H}.
+\end{proof}
+
+\begin{lemma}\label{lem:N}
+Assume \eqref{eq:H}. If $U\subseteq V$ and $E(U)\le z<\frac1{50}$, then $\mass U\le\frac25+\frac{20}3z$.
+\end{lemma}
+\begin{proof}
+By \eqref{eq:H}, $\mass U<\half$. Suppose that $\mass U=\frac25+x$ with $x\ge0$. By
+Proposition~\ref{prop:independent} we can apply Lemma~\ref{lem:g}. The function $U+g$ is a fractional half,
+and
+\[
+ \tfrac1{50}<E(U+g)=E(U)+\tfrac12\mass U(\tfrac12-\mass U)-\int g\delta+E(g)
+ \le z+\tfrac1{50}-\tfrac3{20}x-\tfrac12x^2. \qedhere
+\]
+\end{proof}

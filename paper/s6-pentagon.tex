@@ -1,0 +1,34 @@
+\section{The pentagon alternative}\label{sec:pentagon}
+
+\begin{proposition}\label{prop:nopentagon}
+The second alternative of Proposition~\ref{prop:dichotomy} does not occur. So
+\begin{equation}\label{eq:ntenth}
+ n(w)\le\tfrac1{10}+T\qquad\text{for all }w\in C .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Suppose that $z\in C$, $t=n(z)\ge\frac15-2\cdot10^{-6}$ and $p=\mass{\Pi_z}\ge\frac15-10^{-6}$. We show that $G$
+has nearly the maximal density $2E(V)=\frac25$, and then we use the theorem on the dense range.
+
+Take $S_1,S_2$ from Lemma~\ref{lem:split}. By part (c) of the lemma, $\mass{S_1}$ and $\mass{S_2}$ are at most
+$\frac15+3\cdot10^{-6}$. So $\mass C\le\frac25+6\cdot10^{-6}$ and
+$\mass B=1-a-\mass C-\mass X\ge\frac15-7\cdot10^{-6}$. The set $B\cup\Pi_z$ is independent, so
+$\mass B\le\frac15+10^{-6}$ by Proposition~\ref{prop:independent}.
+
+\emph{Edges between $C$ and $I$.} By \eqref{eq:trace}, $e(C,I)\ge(t+p)(\frac15-\xi)\ge0.0799$.
+
+\emph{Edges in $C$.} Let $\vartheta p=\frac1{10}-\chi$. As $p\le\frac15+9\xi$ by Lemma~\ref{lem:sides}(b), we have
+$1-\vartheta\le0.5001$. The neighbours in $C$ of $K_z$
+lie in $\Pi_z$, so $E(C\setminus\Pi_z)\le\zeta+(\mass{S_1}-t)\max_Cn\le2\cdot10^{-6}$. By Lemma~\ref{lem:cut},
+$\frac1{50}<E(C-\vartheta\,\Pi_z)\le(1-\vartheta)\int_{\Pi_z}n+2\cdot10^{-6}$. As $\Pi_z$ is independent,
+$E(C)\ge\int_{\Pi_z}n\ge0.0399$.
+
+\emph{Edges between $B$ and $I$.} The sets $B\cup K_z$ and $B\cup\Pi_z$ are independent, and there are no edges
+between $K_z$ and $H_z$. Let $f=B+K_z+c\,H_z$ with $c\mass{H_z}=\half-\mass B-t\in[0,\frac1{10}+10^{-5}]$; so
+$c\le0.5001$. This is a fractional half and $E(f)=c\,e(B,H_z)$, so \eqref{eq:H} gives $e(B,H_z)\ge0.0399$. In the
+same way, for $f=B+\Pi_z+c'(I\setminus H_z)$ with $c'\le0.5001$ we have
+$E(f)\le c'\bigl(e(B,I\setminus H_z)+2\xi p\bigr)$, so $e(B,I\setminus H_z)\ge0.0399$.
+
+Altogether $2E(V)\ge2e(C,I)+2e(B,I)+2E(C)\ge0.1598+0.1596+0.0798=0.3992>\frac25-\frac1{250}$. This
+contradicts Theorem~\ref{thm:dense}.
+\end{proof}

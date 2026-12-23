@@ -1,0 +1,55 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amssymb,amsmath,amsthm,mathtools}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\mass}[1]{\lvert #1\rvert}
+\newcommand{\half}{\tfrac12}
+
+\title[An explicit window for sparse halves]{An explicit window below independence density $2/5$\\
+for the sparse halves conjecture}
+\author{Juan Rusakiewicz Serna}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Erd\H{o}s conjectured that every triangle-free graph on $n$ vertices contains a set of
+$\lfloor n/2\rfloor$ vertices spanning at most $n^2/50$ edges. Razborov proved this for graphs with an
+independent set of size at least $\frac25n$, and asked for an extension to independent sets of size at least
+$(\frac25-\varepsilon)n$ with a fixed $\varepsilon>0$. The existence of such an $\varepsilon$ is known from
+compactness arguments. We give a finite proof with the explicit value $\varepsilon=10^{-23}$. It shows, with explicit
+error bounds, that a counterexample would either have almost the edge density of a balanced blow-up of the pentagon or
+be close to a balanced blow-up of the Petersen graph, and it excludes both cases. All theorems, propositions, lemmas and
+corollaries, including the passage from weighted to integral halves, have been formalised in Lean~4 with Mathlib.
+\end{abstract}
+
+\maketitle
+
+\input{s1-intro}
+\input{s2-setup}
+\input{s3-outside}
+\input{s4-sides}
+\input{s5-dichotomy}
+\input{s6-pentagon}
+\input{s7-select}
+\input{s8-atoms}
+\input{s9-local}
+\input{s10-end}
+\appendix
+\input{sA-dense}
+\input{bib}
+
+\end{document}

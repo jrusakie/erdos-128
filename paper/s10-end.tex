@@ -1,0 +1,50 @@
+\section{End of the proof, and remarks}\label{sec:end}
+
+\begin{proof}[Proof of Theorems~\ref{thm:weighted} and~\ref{thm:main}]
+Suppose that Theorem~\ref{thm:weighted} fails for $G$ and $\mu$. Then \eqref{eq:H} holds, and the assumptions of
+Section~\ref{sec:sides} are satisfied. By Proposition~\ref{prop:nopentagon} the inequality \eqref{eq:ntenth} holds, and
+Proposition~\ref{prop:petersen} gives the ten sets that are needed in Theorem~\ref{thm:local}. This theorem contradicts
+\eqref{eq:H}. Theorem~\ref{thm:main} follows with Lemma~\ref{lem:rounding}: if $\mu$ is the uniform measure on $n$
+vertices, then a set $S$ spans $n^2E(S)$ edges.
+\end{proof}
+
+\subsection*{The constant}
+The conditions on the constants are, up to factors close to $1$, the following. Proposition~\ref{prop:partA} needs
+$1000\nu\le\chi\xi$. Lemma~\ref{lem:IV} loses $\rho\approx2\sqrt\xi$, and the proof of Proposition~\ref{prop:dichotomy}
+gives $T\approx2\rho+3\chi$. The error in Proposition~\ref{prop:petersen} is about $100\,T$, and it has to be smaller
+than an absolute constant. So a more careful choice of the constants would only improve the value to the order of
+$10^{-22}$. Replacing the uniform bounds on $C$ by averaged ones should give a few more orders of magnitude, but we do not see
+how to reach a value of practical size in this way.
+
+\subsection*{What is not proved}
+Theorem~\ref{thm:main} does not settle the conjecture. The best general bound that we are aware of is
+$0.022930\,n^2$ edges instead of $0.02\,n^2$, announced in~\cite{scotty}; see also~\cite{NunezBound} for $0.023\,n^2$.
+A proof along the lines of this paper needs an independent set of size close to $\frac25n$. Graphs whose independence number is at
+most $(\frac25-c)n$ with a fixed $c>10^{-23}$ are not covered.
+
+\subsection*{Formalisation}
+All theorems, propositions, lemmas and corollaries of this paper have been formalised in Lean~4 (version 4.34.1) with Mathlib
+(version 4.34.1). The source files are in the repository
+\url{https://github.com/jrusakie/erdos-128}. The main statements are
+\begin{itemize}
+\item \texttt{Erdos128.sparse\_half\_of\_indep}, which is Theorem~\ref{thm:main};
+\item \texttt{Erdos128.weighted\_sparse\_half\_of\_indep}, which is Theorem~\ref{thm:weighted}; the contrapositive
+is \texttt{Erdos128.WG.window};
+\item \texttt{Erdos128.WG.petersen\_local}, which is Theorem~\ref{thm:local};
+\item \texttt{Erdos128.weighted\_sparse\_half}, which is Theorem~\ref{thm:dense} (\texttt{Erdos128.WG.not\_dense} is the form
+that is used in the proof), and \texttt{Erdos128.sparse\_half}, which is its unweighted version.
+\end{itemize}
+The file \texttt{CORRESPONDENCE.md} of the development gives the Lean name of every numbered statement, and
+\texttt{CheckStatements.lean} prints the axioms used by each of them.
+In the formal proof a weighted graph is a structure \texttt{WG}, and $e(f,g)$ is \texttt{W.Q~f~g}. This is a sum over ordered
+pairs, so the bound $E(f)>\frac1{50}$ of \eqref{eq:H}, which is called \texttt{W.Dense}, has the form
+\texttt{1/25~<~W.Q~f~f}. Intermediate statements and auxiliary constants sometimes differ slightly from those in the
+text. The development contains no \texttt{sorry} and does not use \texttt{native\_decide}. The main statements depend only
+on the three standard axioms of Lean, which are \texttt{propext}, \texttt{Quot.sound} and \texttt{Classical.choice}.
+
+\subsection*{Use of AI and human participation}
+The mathematical argument, the text and the formal proof were
+produced by an AI system (Claude Opus~5.6, Anthropic) working at the request and under the direction of the human author,
+who selected the problem, set the objectives and the verification requirements, and decided to
+publish. No independent human verification is claimed. The formal proof is the main safeguard against errors in the argument. It does not replace the review of the
+statements and of the attributions by human readers.

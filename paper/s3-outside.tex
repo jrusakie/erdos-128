@@ -1,0 +1,189 @@
+\section{The vertices outside a large independent set}\label{sec:outside}
+
+In this section we assume \eqref{eq:H}, and $I$ is an independent set of maximum mass. We suppose that
+\[
+ a=\mass I=\tfrac25-\nu,\qquad 0<\nu\le10^{-12}.
+\]
+(By Proposition~\ref{prop:independent}, $\nu>0$.) Put
+\[
+ r=\tfrac12-a=\tfrac1{10}+\nu,\qquad r'=\tfrac a2-r=\tfrac1{10}-\tfrac32\nu,\qquad
+ \kappa=\tfrac12ar-\tfrac1{50}=\tfrac3{20}\nu-\tfrac12\nu^2>0 ,
+\]
+and for $y\notin I$ let $\delta(y)=\frac a2-\mass{N(y)\cap I}\in[-\frac a2,\frac a2]$. The aim is to show
+that $\delta$ is almost nowhere much larger than~$0$.
+
+\begin{proposition}\label{prop:partA}
+For every $x>0$ we have
+$\mass{\{y\notin I:\delta(y)>x\}}\le\sqrt\nu+1000\,\nu/x$.
+\end{proposition}
+
+The proof uses the following two facts. If $y,y'\notin I$ are adjacent, then their neighbourhoods in $I$ are
+disjoint, so
+\begin{equation}\label{eq:A0}
+ \delta(y)+\delta(y')\ge0 .
+\end{equation}
+If $g\colon V\to[0,1]$ vanishes on $I$ and $\mass g=r$, then $I+g$ is a fractional half, and
+$E(I+g)=\int g(\frac a2-\delta)+E(g)$. So \eqref{eq:H} gives
+\begin{equation}\label{eq:A1}
+ \int g\delta<\kappa+E(g).
+\end{equation}
+
+\begin{lemma}\label{lem:A4}
+Let $A\subseteq V\setminus I$ be an independent set with $\mass A\ge r$, and let $t\ge0$ be such that
+$\delta\ge-t$ on $A$. Then $\int_A\delta^+\le4\kappa+rt$.
+\end{lemma}
+\begin{proof}
+Let $A^+=\{y\in A:\delta(y)>0\}$ and $p=\mass{A^+}$. If $p>r$, then \eqref{eq:A1} for $g=\frac rpA^+$ gives
+$\int_{A^+}\delta<\frac pr\kappa\le4\kappa$, because $p\le a<4r$. If $p\le r$, let $g=A^++c\,(A\setminus A^+)$
+with $c\in[0,1]$ such that $\mass g=r$. Then $E(g)=0$ and
+$\kappa>\int g\delta\ge\int_{A^+}\delta-(r-p)t$.
+\end{proof}
+
+\begin{lemma}\label{lem:A5}
+Let $L=\{y\notin I:\delta(y)>r'\}$. Then $\mass L\le\sqrt\nu$ and $\int_L(\delta-r')\le1.01\,\kappa$.
+\end{lemma}
+\begin{proof}
+Let $l=\mass L$. If $l\ge r$, then \eqref{eq:A1} for $g=\frac rlL$ gives $rr'<\kappa+\frac14r^2$, which is
+false. So $l<r$; put $q=r-l$. By \eqref{eq:A0} the set $\{y\notin I:\delta(y)<0\}$ is independent, so its
+mass is at most $a$, and $M=\{y\notin I:0\le\delta(y)\le r'\}$ has mass at least $1-2a-l=2r-l\ge2q$. As
+$r'+q\le\frac a2$, Lemma~\ref{lem:h} gives a function $h$ on $M$ with $\mass h=q$ and
+$E(h)\le\int h\delta$. By Lemma~\ref{lem:mantel}, $E(L+h)\le\frac14l^2+lq+\int h\delta$. So \eqref{eq:A1}
+for $g=L+h$ gives $\int_L\delta<\kappa+\frac14l^2+l(r-l)$, that is,
+\[
+ \int_L(\delta-r')<\kappa+l(r-r')-\tfrac34l^2=\kappa+\tfrac52\nu l-\tfrac34l^2 .
+\]
+The left-hand side is nonnegative and $l<r<0.11$, so $l^2<\frac43(0.15+0.275)\nu<\nu$. Then
+$\frac52\nu l\le\frac52\cdot10^{-6}\nu<0.01\kappa$.
+\end{proof}
+
+For $t\ge0$ put
+\[
+ C_t=\{y\notin I:\delta(y)\ge-t\},\qquad B_t=\{y\notin I:\delta(y)<-t\},\qquad m_t=\mass{B_t},
+\]
+and $z_i(t)=\mass{N(i)\cap C_t}$ for $i\in I$. By \eqref{eq:A0} the set $B_t$ is independent, so
+$m_t\le a$ and $\mass{C_t}=1-a-m_t=2r+(a-m_t)\ge2r$. Double counting of the edges between $I$ and $C_t$ gives
+\begin{equation}\label{eq:A2}
+ \int_{i\in I}\Bigl(\int_{N(i)\cap C_t}\delta-r\bigl(r-z_i(t)\bigr)\Bigr)
+ =\int_{C_t}\Bigl(\frac a2-\delta\Bigr)(\delta+r)-r^2a
+ =\frac{ar}2(a-m_t)+\int_{C_t}\delta(r'-\delta).
+\end{equation}
+If $z=z_i(t)<r$, let $g$ be equal to $1$ on $N(i)\cap C_t$ and to a constant in $[0,1]$ on the rest of $C_t$,
+with $\mass g=r$. Then $E(g)\le z(r-z)+\frac12(r-z)^2=r(r-z)-\frac12(r-z)^2$ and
+$\int g\delta\ge\int_{N(i)\cap C_t}\delta-(r-z)t$, so \eqref{eq:A1} gives
+\begin{equation}\label{eq:A3}
+ \int_{N(i)\cap C_t}\delta-r(r-z)<\kappa+rt-\tfrac12(r-z)^2\qquad\text{if }z=z_i(t)<r .
+\end{equation}
+Finally, $\delta(r'-\delta)$ is at least $-t(r'+t)$ if $-t\le\delta<0$, it is nonnegative if
+$0\le\delta\le r'$, and it is at least $-\frac a2(\delta-r')$ on $L$. As $\mass{V\setminus I}=\frac35+\nu$ and
+$(\frac35+\nu)(r'+t)<0.07$ for $0\le t\le10^{-3}$, Lemma~\ref{lem:A5} gives for these $t$
+\begin{equation}\label{eq:A3b}
+ \int_{C_t}\delta(r'-\delta)\ge-0.07\,t-0.21\,\kappa .
+\end{equation}
+
+\begin{lemma}\label{lem:A6}
+Let $\theta=100\kappa$. There is a set $J\subseteq I$ with $\mass J\le0.1748$ such that
+$\int_{N(i)\cap C_\theta}\delta^+\le15\kappa$ for every $i\in I\setminus J$.
+\end{lemma}
+\begin{proof}
+\emph{Step 1: there is $i\in I$ with $z_i(\theta)\ge r$.} Suppose not. As $C_\kappa\subseteq C_\theta$, we have
+$z_i(\kappa)\le z_i(\theta)<r$ for all $i\in I$. By \eqref{eq:A2}, \eqref{eq:A3} and \eqref{eq:A3b} with
+$t=\theta$, $\frac{ar}2(a-m_\theta)\le a(\kappa+r\theta)+7.21\kappa$. Since $ar\ge0.04$, it follows that
+$a-m_\theta\le20\kappa+200\kappa+361\kappa\le600\kappa$.
+
+Let $Z=\{y\notin I:-\kappa\le\delta(y)\le\theta\}$. This set is disjoint from $B_\theta$, and by \eqref{eq:A0} there are
+no edges between $B_\theta$ and $Z$. So for every $i\in I$ the set $B_\theta\cup(N(i)\cap Z)$ is independent, and
+$\mass{N(i)\cap Z}\le a-m_\theta\le600\kappa$. Integration over $I$ gives
+$\int_Z(\frac a2-\delta)\le600\kappa a$, and hence $\mass Z\le1300\kappa$.
+
+Now use \eqref{eq:A2} and \eqref{eq:A3} with $t=\kappa$. As $m_\kappa\le a$,
+\[
+ \int_{C_\kappa}\delta(r'-\delta)+\frac12\int_{i\in I}(r-z_i(\kappa))^2\le a(\kappa+r\kappa)\le0.45\kappa .
+\]
+Let $Y=\{y\notin I:\theta<\delta(y)<r'-\theta\}$. The first integral is at least
+$\theta(r'-\theta)\mass Y-0.28\kappa$. So $\mass Y\le0.73\kappa/(100\kappa(r'-\theta))\le0.074$ and
+$\int_{i\in I}(r-z_i(\kappa))^2\le1.46\kappa$; by the Cauchy--Schwarz inequality
+$\int_{i\in I}(r-z_i(\kappa))\le\sqrt{1.46\kappa a}\le10^{-6}$, that is,
+$\int_{i\in I}z_i(\kappa)\ge ar-10^{-6}\ge0.0399$. On the other hand, this integral is equal to
+$\int_{C_\kappa}(\frac a2-\delta)$. Here $C_\kappa\setminus(Y\cup Z)$ has mass at most
+$\mass{C_\theta}=2r+(a-m_\theta)\le0.2001$, and $\frac a2-\delta\le\frac a2-r'+\theta=r+\theta$ on this set. So
+\[
+ 0.0399\le0.21\cdot1300\kappa+0.2\cdot0.074+0.2001\,(r+\theta)<0.036,
+\]
+a contradiction.
+
+\emph{Step 2: the set $J$.} Let $J=\{i\in I:z_i(\theta)<r\}$ and let $i\in I\setminus J$. The set
+$S=N(i)\cap C_\theta$ is independent, $\mass S\ge r$ and $\delta\ge-\theta$ on $S$. By Lemma~\ref{lem:A4},
+$\int_S\delta^+\le4\kappa+r\theta\le15\kappa$. Let $S'=\{y\in S:\delta(y)>\theta\}$ and $\sigma=\mass{S'}$. If
+$\sigma>r$, then \eqref{eq:A1} for $g=\frac r\sigma S'$ gives $\kappa>r\theta=100r\kappa$, which is false. So
+$\sigma\le r$, and for $g=S'+c\,(S\setminus S')$ with $c\in[0,1]$ and $\mass g=r$ we get
+$\kappa>\sigma\theta-(r-\sigma)\theta$, that is, $\sigma<\frac r2+\frac1{200}$. By \eqref{eq:A0} the set
+$B_\theta\cup(S\setminus S')$ is independent. With $x=a-m_\theta$ we get
+\begin{equation}\label{eq:A6}
+ r\le z_i(\theta)\le x+\sigma\le x+\tfrac r2+\tfrac1{200} .
+\end{equation}
+
+\emph{Step 3: the mass of $J$.} Let $p=\mass{I\setminus J}$ and $x_0=\frac r2-\frac1{200}\ge0.045$. By Step~1
+there is an $i\in I\setminus J$, so \eqref{eq:A6} gives $x\ge x_0$. In \eqref{eq:A2} with $t=\theta$ the integrand
+is at most $\kappa+r\theta\le15\kappa$ for $i\in J$, by \eqref{eq:A3}, and at most $15\kappa+r(x-x_0)$ for
+$i\in I\setminus J$, by Step~2. With \eqref{eq:A3b},
+\[
+ \tfrac{ar}2x\le pr(x-x_0)+15\kappa a+7.21\kappa .
+\]
+Suppose that $p\le0.2252$. Dividing by $r$ we get
+$0.2252\,x_0\le(0.2252-\frac a2)x+140\kappa\le(0.0252+\frac\nu2)a+140\kappa<0.0101$. But
+$0.2252\,x_0\ge0.0101340$, a contradiction. So $p>0.2252$ and $\mass J=a-p<0.1748$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:partA}]
+Take $J$ from Lemma~\ref{lem:A6}, and let $q=\mass J\le0.1748$. For $y\notin I$ let
+$g(y)=\mass{N(y)\cap J}$ and $h(y)=\mass{N(y)\cap(I\setminus J)}$; so $g+h=\frac a2-\delta$. Put
+$\theta_2=40000\,\kappa\le6\cdot10^{-9}$. Let
+\[
+ Y_1=\{y\notin I:\delta(y)>0,\ h(y)\ge\tfrac1{400}\},\qquad
+ Y_2=\{y\notin I:0<\delta(y)\le r',\ h(y)<\tfrac1{400}\}.
+\]
+Every $y\notin I$ with $\delta(y)>0$ belongs to $Y_1\cup Y_2\cup L$, where $L$ is the set of
+Lemma~\ref{lem:A5}. By double counting and Lemma~\ref{lem:A6},
+\begin{equation}\label{eq:A7}
+ \int_{Y_1}\delta\le400\int_{C_\theta}\delta^+h=400\int_{i\in I\setminus J}\int_{N(i)\cap C_\theta}\delta^+
+ \le400\cdot0.4\cdot15\kappa=2400\kappa .
+\end{equation}
+If $y\in Y_2$, then $\mass{N(y)\cap I}\ge\frac a2-r'=r$, so $g(y)>r-\frac1{400}\ge0.0975$, while
+$\frac q2\le0.0874$.
+
+For $i\in I$, $k\in\{1,\dots,5\}$ and $w_k=\frac k{1000}$ let $A=A_{i,k}$ be the set of all $y\notin I$ with
+$\delta(y)\ge-\theta_2$ such that either $g(y)>\frac q2+w_k$, or $|g(y)-\frac q2|\le w_k$ and $y\sim i$. This
+set is independent: two adjacent vertices $y,y'$ satisfy $g(y)+g(y')\le q$, and two vertices of the second kind
+have the common neighbour $i$. Moreover $Y_2\subseteq A$, because $0.0975>0.0874+0.005$.
+
+\emph{The complement of $A$.} Let $U=U_{i,k}$ be the set of all $y\notin I$ with $\delta(y)<-\theta_2$, or with
+$|\delta(y)|\le\theta_2$ and $y\notin A$. We show that for a suitable choice of $i$ and $k$ the set $U$ spans few
+edges. Let $y\sim y'$ in $U$. By \eqref{eq:A0} both $|\delta(y)|$ and $|\delta(y')|$ are at most $\theta_2$. The
+disjoint sets $N(y)\cap I$ and $N(y')\cap I$ cover $I$ up to a set of mass
+$\delta(y)+\delta(y')\le2\theta_2$; in particular $g(y)+g(y')\ge q-2\theta_2$. A vertex of $U$ with
+$|\delta|\le\theta_2$ is either \emph{low}, that is, $g<\frac q2-w_k$, or \emph{middle}, that is,
+$|g-\frac q2|\le w_k$ and it is not adjacent to $i$. Two low vertices cannot be adjacent, because
+$2w_k>2\theta_2$. If $y$ is low and $y'$ is middle, then
+\[
+ y\in P_k=\{\tfrac q2-w_k-2\theta_2\le g<\tfrac q2-w_k\},\qquad
+ y'\in P_k'=\{\tfrac q2+w_k-2\theta_2<g\le\tfrac q2+w_k\}.
+\]
+The ten subsets $P_k,P_k'$ of $V\setminus I$ are pairwise disjoint, because $2\theta_2<\frac1{1000}$. So we can
+fix $k$ with $\mass{P_k}+\mass{P_k'}\le\frac15(\frac35+\nu)\le0.1201$, and then the edges between low and middle
+vertices have weight at most $\frac14\cdot0.1201^2\le0.00361$, for every $i$. If $y$ and $y'$ are both middle,
+then $i$ is not covered by their neighbourhoods. So if we integrate the weight of these edges over $i\in I$, every
+edge is counted with a factor at most $2\theta_2$, and the result is at most
+$2\theta_2E(V)\le\frac12\theta_2$. Hence we can fix $i\in I$ such that the edges between middle vertices have
+weight at most $\frac{\theta_2}{2a}\le2\theta_2$. For these $i$ and $k$ we have $E(U)\le0.00365$, and
+$\mass U\le0.4244$ by Lemma~\ref{lem:N}.
+
+\emph{Conclusion.} A vertex outside $I\cup A\cup U$ satisfies $\delta>\theta_2$ and does not belong to $Y_2$, so
+it lies in $L$ or in $\{y\in Y_1:\delta(y)>\theta_2\}$. By Lemma~\ref{lem:A5} and \eqref{eq:A7} the mass of these
+vertices is at most $10^{-6}+\frac{2400}{40000}\le0.0601$. Therefore
+$\mass A\ge\frac35-0.4244-0.0601>r$, and Lemma~\ref{lem:A4} gives
+\[
+ \int_{Y_2}\delta\le\int_A\delta^+\le4\kappa+r\theta_2\le4005\kappa .
+\]
+Finally, $\{y\notin I:\delta(y)>x\}$ is contained in $L\cup\{y\in Y_1\cup Y_2:\delta(y)>x\}$. Its mass is at most
+$\sqrt\nu+6405\,\kappa/x\le\sqrt\nu+1000\,\nu/x$.
+\end{proof}

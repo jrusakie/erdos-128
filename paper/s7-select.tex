@@ -1,0 +1,101 @@
+\section{Three edges in general position}\label{sec:select}
+
+We keep the assumptions and the notation of the last two sections; by Proposition~\ref{prop:nopentagon} we can use
+\eqref{eq:ntenth}. For $w\in C$ let
+\[
+ D(w)=\tfrac1{10}+T-n(w)\ge0,\qquad\text{and put}\qquad\sigma=421\cdot10^{-8}.
+\]
+In this section we show that the total deficit $\int_CD$ is very small, and that $C$ contains three edges of small
+deficit whose neighbourhoods in $I$ are in general position.
+
+\begin{lemma}\label{lem:deficit}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Let $z\in C$ and let $S_1,S_2$ be as in Lemma~\ref{lem:split}. Then
+$\frac3{10}-\sigma\le\mass{S_j}\le\frac3{10}+\sigma+\nu$ for $j=1,2$, and
+$\mass{\Pi_z}\le\frac1{10}+43\cdot10^{-7}$.
+\item $\int_CD\le13\cdot10^{-7}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $c=\frac1{10}-\chi$, $s_j=\mass{S_j}$ and
+$N_j=\int_{S_j}n$. If $s_1\le c$, then Lemma~\ref{lem:cut} with $x=S_1$ gives $\frac1{50}<E(S_2)=0$, and if
+$s_2\le c$, then it gives $\frac1{50}<E(S_1)\le\zeta$. So $s_j>c$, and for $x=\frac c{s_j}S_j$ the lemma gives
+$\frac1{50}<(1-\frac c{s_j})N_j+\zeta$, because every edge of $C$ that meets $S_j$ is counted at least once in
+$N_j$. Hence
+\begin{equation}\label{eq:P1}
+ N_j>\bigl(\tfrac1{50}-\zeta\bigr)\frac{s_j}{s_j-c}\qquad(j=1,2).
+\end{equation}
+Since $N_j\le(\frac1{10}+T)s_j$, this implies
+$s_j-c>(\frac1{50}-\zeta)/(\frac1{10}+T)\ge\frac15-2T-10\zeta$, and $s_j\ge\frac3{10}-\sigma$. As
+$s_1+s_2=\mass C\le\frac35+\nu$, the upper bound follows. The bound for $\mass{\Pi_z}$ now follows from
+Lemma~\ref{lem:split}(c).
+
+For (b) take any $z\in C$. We use that $\frac s{s-c}\ge\frac32-8\chi-\frac52(s-\frac3{10})$ for $s>c$. Indeed, with $y=s-\frac3{10}$
+the difference $s-(s-c)(\frac32-8\chi-\frac52y)$ is equal to
+$\frac1{10}\chi+8\chi^2+\frac{21}2\chi y+\frac52y^2$, and this quadratic polynomial in $y$ is positive, because its
+discriminant is $\frac{121}4\chi^2-\chi<0$. Adding the two inequalities \eqref{eq:P1} and using $s_1+s_2-\frac35\le\nu$ we
+get
+\[
+ \int_Cn=N_1+N_2\ge\bigl(\tfrac1{50}-\zeta\bigr)\bigl(3-16\chi-\tfrac52\nu\bigr)
+ \ge\tfrac3{50}-0.33\chi-3\zeta-\nu .
+\]
+So $\int_CD\le(\frac1{10}+T)(\frac35+\nu)-\frac3{50}+0.33\chi+3\zeta+\nu\le0.6\,T+0.33\chi+3\zeta+2\nu
+\le13\cdot10^{-7}$.
+\end{proof}
+
+\begin{lemma}\label{lem:mid}
+Let $z\in C$ and $y\in K_z$, and let
+$M(z)=\{w\in C:\bigl|\mass{H_w\cap H_z}-\frac1{10}\bigr|\le\frac1{40}\}$. Then
+\[
+ \mass{C\setminus M(z)}\le\tfrac15+4\bigl(D(z)+D(y)\bigr)+2\cdot10^{-4}.
+\]
+\end{lemma}
+\begin{proof}
+Let $S_1,S_2$ be as in Lemma~\ref{lem:split} and $t(w)=\mass{H_w\cap H_z}$. If $\mass{S_1}>\frac3{10}-\xi$, then the
+multiple of $S_1$ of mass $\frac3{10}-\xi$ has a factor at least $1-1.5\cdot10^{-5}$ by
+Lemma~\ref{lem:deficit}(a). So in any case Lemma~\ref{lem:star}, with $H=H_z$, gives
+$\int_{w\in S_1}(\mass{H_w}-t(w))\le\frac1{25}+10^{-6}$. The function
+$F(w)=\mass{H_w}-t(w)-(\frac1{10}-2\xi-\omega)$ is nonnegative on $S_1$ by Lemma~\ref{lem:split}(b), and $t=0$ on
+$K_z$. Hence
+\[
+ \int_{S_1\setminus K_z}F\le\tfrac1{25}+10^{-6}-\tfrac15n(z)-\tfrac1{10}\bigl(\mass{S_1}-n(z)\bigr)+\omega
+ \le\tfrac1{10}D(z)+2\cdot10^{-6}.
+\]
+A vertex $w\in S_1\setminus K_z$ that is not in $M(z)$ satisfies $t(w)<\frac3{40}$, since
+$t(w)\le\frac1{10}+\xi+\omega$, and so $F(w)\ge\frac1{40}$. Therefore these vertices have mass at most
+$4D(z)+8\cdot10^{-5}$.
+
+For $S_2$ we use Lemma~\ref{lem:star} with $H=I\setminus H_z$ and get $\int_{S_2}t\le\frac1{25}+10^{-6}$. Here
+$t\ge\frac15-3\xi$ on $\Pi_z$, $t\ge\frac1{10}-\xi-\omega$ on $S_2$, and
+$\mass{\Pi_z}\ge n(y)=\frac1{10}+T-D(y)$ by Lemma~\ref{lem:sides}(c). As before, the vertices of
+$S_2\setminus\Pi_z$ that are not in $M(z)$ satisfy $t>\frac18$, and their mass is at most
+$4D(y)+8\cdot10^{-5}$. Finally $n(z)+\mass{\Pi_z}\le\frac15+10^{-5}$.
+\end{proof}
+
+\begin{lemma}\label{lem:edgein}
+Let $R'\subseteq C$ and $\mass{R'}\ge0.19$. There are $z\in R'$ and $y\in K_z$ with
+$D(z)+D(y)\le2.02\cdot13\cdot10^{-7}/\mass{R'}$.
+\end{lemma}
+\begin{proof}
+Let $D_1=13\cdot10^{-7}$ and $m=2.02D_1/\mass{R'}$. If the assertion fails, then
+\[
+ m\int_{R'}n\le\int_{z\in R'}\int_{y\in K_z}\bigl(D(z)+D(y)\bigr)
+ =\int_{R'}nD+\int_{y\in C}D(y)\mass{N(y)\cap R'}\le2\bigl(\tfrac1{10}+T\bigr)D_1 .
+\]
+But $\int_{R'}n\ge(\frac1{10}+T)\mass{R'}-D_1$ and $D_1/\mass{R'}<10^{-5}$, so the left-hand side is at least
+$2.02D_1(\frac1{10}+T-10^{-5})>2(\frac1{10}+T)D_1$, a contradiction.
+\end{proof}
+
+\begin{proposition}\label{prop:select}
+There are $z_1,z_2,z_3\in C$ and $y_j\in K_{z_j}$ $(j=1,2,3)$ such that
+\[
+ \Bigl|\mass{H_{z_j}\cap H_{z_k}}-\tfrac1{10}\Bigr|\le\tfrac1{40}\ \ (j\ne k)\qquad\text{and}\qquad
+ \sum_{j=1}^3\bigl(D(z_j)+D(y_j)\bigr)\le25\cdot10^{-6}.
+\]
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:deficit}, $\mass C\ge\frac35-2\sigma$. We apply Lemma~\ref{lem:edgein} three times: to $R'=C$, to
+$R'=M(z_1)$, and to $R'=M(z_1)\cap M(z_2)$. By Lemma~\ref{lem:mid} the masses of these sets are at least
+$0.5999$, $0.3997$ and $0.1994$. So the sum is at most
+$2.02\cdot13\cdot10^{-7}\bigl(\frac1{0.5999}+\frac1{0.3997}+\frac1{0.1994}\bigr)<25\cdot10^{-6}$.
+\end{proof}

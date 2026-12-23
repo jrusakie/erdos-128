@@ -1,0 +1,125 @@
+\section{The two sides of a vertex}\label{sec:sides}
+
+From now on we assume \eqref{eq:H} and that some independent set has mass at least $\frac25-10^{-23}$. Let $I$ be
+an independent set of maximum mass $a=\frac25-\nu$; so $0<\nu\le10^{-23}$. We use the constants
+\[
+ \xi=10^{-13},\qquad\chi=2\cdot10^{-7},\qquad\rho=64\cdot10^{-8} .
+\]
+Note that $\rho^2>4\xi$. With $\xi_0=\xi-2\nu$ let
+\[
+ C=\{y\notin I:|\delta(y)|\le\xi_0\},\qquad B=\{y\notin I:\delta(y)<-\xi_0\},\qquad
+ X=\{y\notin I:\delta(y)>\xi_0\} .
+\]
+Then $V=I\sqcup C\sqcup B\sqcup X$. By \eqref{eq:A0} the set $B$ is independent and there are no edges between
+$B$ and $C$. By Proposition~\ref{prop:partA},
+$\mass X\le\sqrt\nu+1000\nu/\xi_0\le\chi$.
+
+For $w\in C$ let $H_w=N(w)\cap I$, $K_w=N(w)\cap C$ and $n(w)=\mass{K_w}$. We call $H_w$ the \emph{trace} of $w$. As
+$\mass{H_w}=\frac15-\frac\nu2-\delta(w)$, we have
+\begin{equation}\label{eq:trace}
+ \tfrac15-\xi+\nu\le\mass{H_w}\le\tfrac15+\xi-\nu\qquad(w\in C),
+\end{equation}
+and the same bounds hold, with $\xi$ in place of $\xi-\nu$, for $\mass{I\setminus H_w}$. For $z\in C$ let
+\[
+ \Pi_z=\{y\in C:\mass{H_y\setminus H_z}\le2\xi\}.
+\]
+We think of $\Pi_z$ as the side of $z$ and of $K_z$ as (a part of) the opposite side.
+
+\begin{lemma}\label{lem:star}
+Let $s\colon V\to[0,1]$ vanish outside $C$, let $\mass s\le\frac3{10}-\xi$ and $E(s)\le\eta$ with
+$0\le\eta\le10^{-3}$, and let $H\subseteq I$ with $\bigl|\mass H-\frac15\bigr|\le\xi$. Then
+\[
+ \int s\,\mass{N(\cdot)\cap(I\setminus H)}\le\tfrac1{25}+\xi+3\eta .
+\]
+\end{lemma}
+\begin{proof}
+Let $u=\mass s$ and let $Q$ be the integral. If $u\le\frac15$, then $Q\le u(\frac15+\xi)$ by \eqref{eq:trace},
+and we are done. Let $u=\frac1{10}+v$ with $\frac1{10}<v<\frac15$. As $u+\mass H\le\half<u+a$, there is $c\in[0,1]$ such
+that $f=s+H+c\,(I\setminus H)$ is a fractional half. Then
+$1-c=(v-\nu)/\mass{I\setminus H}\ge(v-\nu)/(\frac15+\xi)$, and
+\[
+ E(f)=E(s)+\int s\,\mass{N(\cdot)\cap I}-(1-c)Q\le\eta+u(\tfrac15+\xi)-(1-c)Q .
+\]
+So \eqref{eq:H} gives $(v-\nu)Q<(\frac15+\xi)\bigl(\eta+\frac v5+(\frac1{10}+v)\xi\bigr)$. The right-hand side is at
+most $(v-\nu)(\frac1{25}+\xi+3\eta)$, because the difference is
+\[
+ \xi\bigl(\tfrac35v-\tfrac1{50}\bigr)+\eta\bigl(3v-\tfrac15-\xi\bigr)
+ -\nu\bigl(\tfrac1{25}+\xi+3\eta\bigr)-\bigl(\tfrac1{10}+v\bigr)\xi^2>0 . \qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:sides}
+Let $z,w\in C$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item The sets $K_w$ and $\Pi_z$ are independent.
+\item $n(w)\le\frac15+7\xi$ and $\mass{\Pi_z}\le\frac15+9\xi$.
+\item If $y\in K_z$, then $K_y\subseteq\Pi_z$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) If $y,y'\in\Pi_z$, then $H_y$ and $H_{y'}$ both contain more than half of $H_z$, because
+$\mass{H_y\cap H_z}\ge\frac15-3\xi$. So they meet, and $y\not\sim y'$.
+
+(b) For $y\in K_w$ we have $H_y\subseteq I\setminus H_w$. If $n(w)\le\frac3{10}-\xi$, Lemma~\ref{lem:star} with
+$s=K_w$, $H=H_w$ and $\eta=0$ gives $n(w)(\frac15-\xi)\le\frac1{25}+\xi$, and the bound follows. If
+$n(w)>\frac3{10}-\xi$, then the multiple of $K_w$ of mass $\frac3{10}-\xi$ violates Lemma~\ref{lem:star}. The
+second part is proved in the same way with $s=\Pi_z$ and $H=I\setminus H_z$, since
+$\mass{N(y)\cap H_z}\ge\frac15-3\xi$ for $y\in\Pi_z$.
+
+(c) Let $w\in K_y$. Then $H_y$ is disjoint from $H_w$ and from $H_z$, so
+$\mass{H_w\setminus H_z}\le\mass I-\mass{H_y}-\mass{H_z}\le2\xi$.
+\end{proof}
+
+The next lemma says that the side of $z$ together with the neighbourhood of one more vertex is not larger than one
+side of a pentagon, up to a small error. It is the main tool for excluding intermediate structures.
+
+\begin{lemma}\label{lem:IV}
+Let $z,w\in C$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $\mass{H_w\cap H_z}\le\frac12\mass{H_z}$, then $\mass{\Pi_z\cup K_w}\le\frac15+\rho$.
+\item If $\mass{H_w\cap H_z}\ge\frac12\mass{H_z}$, then $\mass{K_z\cup K_w}\le\frac15+\rho$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+In case (a) let $P=\Pi_z$ and $H=H_z$, in case (b) let $P=K_z$ and $H=I\setminus H_z$. Then $P$ is independent,
+$\mass{H_y\setminus H}\le2\xi$ for $y\in P$, and $\bigl|\mass H-\frac15\bigr|\le\xi$. Let $\gamma=\mass{H_w\cap H}$. In case
+(a) we have $\gamma\le\frac12\mass H$, and in case (b)
+$\gamma\le\mass{H_w}-\frac12\mass{H_z}=\mass{H_w}-\frac12(a-\mass H)\le\frac12\mass H+\xi$ by \eqref{eq:trace}. So
+$\gamma\le\frac1{10}+\frac52\xi$. Let $p=\mass P$, $m=\mass{K_w\setminus P}$ and $S=P\cup K_w$. By Lemma~\ref{lem:sides}, $p,m\le\frac15+9\xi$. Suppose that $p+m=\frac15+\sigma$ with
+$\sigma>\rho$; so $\sigma^2>4\xi$.
+
+The set $S$ is independent. Indeed, let $y\in P$ and $y'\in K_w$. The set $H\setminus H_w$ has mass at least
+$\frac1{10}-4\xi$. All of it, up to a set of mass $4\xi$, is contained in $H_y$, and all of it, up to a set of mass
+$2\xi$, is contained in $H_{y'}$, because $H_{y'}\subseteq I\setminus H_w$. So $y$ and $y'$ have a common neighbour.
+
+Therefore, if $F\colon I\to[0,1]$ has mass $v=\frac12-p-m=\frac3{10}-\sigma$, then $S+F$ is a fractional half and
+$E(S+F)=e(S,F)$. We divide $I$ into
+\[
+ R_1=H_w\setminus H,\qquad R_2=I\setminus(H\cup H_w),\qquad R_3=H_w\cap H,\qquad R_4=H\setminus H_w .
+\]
+A vertex of $H_w$ has no neighbour in $K_w$, and $e(P,I\setminus H)\le2\xi p\le\frac12\xi$. So
+\begin{equation}\label{eq:cost}
+ E(S+F)\le\tfrac12\xi+m\int_{R_2}F+p\int_{R_3}F+(p+m)\int_{R_4}F .
+\end{equation}
+We have $\mass{R_3}=\gamma$, $\bigl|\mass{R_2}-\gamma\bigr|\le2\xi$, and the numbers $\mass{R_1}+\mass{R_2}$ and
+$\mass{R_1}+\mass{R_3}$ both lie in $[\frac15-\xi,\frac15+\xi]$; in particular
+$\mass{R_1}\ge\frac1{10}-4\xi$. Assume that $p\ge m$. Let $F$ fill the sets $R_1,R_2,R_3,R_4$ in this order,
+until its mass is~$v$, and let $Y=v-\mass{R_1}-\mass{R_2}\le\frac1{10}-\sigma+\xi$.
+
+If $0\le Y\le\gamma$, then \eqref{eq:cost}, $\mass{R_2}\le\frac1{10}+5\xi$ and $p\ge\frac1{10}+\frac\sigma2$ give
+\[
+ E(S+F)\le\tfrac12\xi+m\bigl(\tfrac1{10}+5\xi\bigr)+p\bigl(\tfrac1{10}-\sigma+\xi\bigr)
+ \le\tfrac1{50}+\tfrac\sigma{10}-p\sigma+2\xi\le\tfrac1{50}-\tfrac12\sigma^2+2\xi<\tfrac1{50}.
+\]
+If $Y>\gamma$, then
+$E(S+F)\le\frac12\xi+m(\gamma+2\xi)+p\gamma+(p+m)(Y-\gamma)\le(\frac15+\sigma)(\frac1{10}-\sigma)+2\xi<\frac1{50}$.
+If $Y<0$, then $F$ lives on $R_1\cup R_2$ and $E(S+F)\le\frac12\xi+m\,(v-\mass{R_1})^+$. This is less than $\frac1{50}$ if
+$v\le\mass{R_1}$, and otherwise it is at most
+\[
+ \tfrac12\xi+\bigl(\tfrac1{10}+\tfrac\sigma2\bigr)\bigl(\tfrac15-\sigma+4\xi\bigr)
+ \le\tfrac1{50}-\tfrac12\sigma^2+2\xi<\tfrac1{50}.
+\]
+All three cases contradict \eqref{eq:H}. If $p<m$, we fill the sets in the order $R_1,R_3,R_2,R_4$ and put
+$Y=v-\mass{R_1}-\mass{R_3}$. The same computation applies with $(R_2,m)$ and $(R_3,p)$ exchanged; the three cases are now
+$0\le Y\le\mass{R_2}$, $Y>\mass{R_2}$ and $Y<0$.
+\end{proof}

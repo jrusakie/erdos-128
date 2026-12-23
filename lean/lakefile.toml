@@ -1,0 +1,16 @@
+name = "erdos128"
+version = "0.1.0"
+defaultTargets = ["Erdos128"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# Same Mathlib tag as google-deepmind/formal-conjectures (lean-toolchain v4.34.1).
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "Erdos128"

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite the paper and identify the revision used."
+title: "An explicit window below independence density 2/5 for the sparse halves conjecture"
+type: software
+authors:
+  - family-names: "Rusakiewicz Serna"
+    given-names: "Juan"
+repository-code: "https://github.com/jrusakie/erdos-128"
+date-released: 2026-12-23

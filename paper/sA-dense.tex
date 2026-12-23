@@ -1,0 +1,265 @@
+\section{Dense graphs}\label{sec:dense}
+
+In Section~\ref{sec:pentagon} we used the following statement. The notation of this appendix is independent of
+Sections~\ref{sec:outside}--\ref{sec:local}.
+
+\begin{theorem}\label{thm:dense}
+Let $G$ be a finite triangle-free graph and let $\mu$ be a probability measure on $V(G)$ with
+$2E(V)\ge\frac25-\frac1{250}$. Then some fractional half $f$ satisfies $E(f)\le\frac1{50}$.
+\end{theorem}
+
+For the uniform measure the hypothesis says that $G$ has at least $(\frac15-\frac1{500})n^2$ edges. Norin and
+Yepremyan~\cite[Theorem~1.2]{NorinYepremyan} proved the conjecture for graphs with at least $(\frac15-\gamma)n^2$ edges,
+with a constant $\gamma>0$ that is computable but is not computed there. Explicit values were published recently. The first one
+that we know of is $0.199998\,n^2$ in~\cite{OMA}. There are Lean proofs for $0.1999\,n^2$~\cite{Cui} and for
+$0.196\,n^2$~\cite{scotty}, and $0.1955\,n^2$ is claimed in~\cite{vanDiest}; the text that accompanies~\cite{scotty} also claims
+$0.1925\,n^2$, with computations that are not part of its Lean theorem. So Theorem~\ref{thm:dense} is not new, and the results
+of~\cite{scotty,vanDiest} for $0.196\,n^2$ and $0.1955\,n^2$, which also have weighted versions, are stronger. (For Section~\ref{sec:pentagon} it would be enough to have $2E(V)\ge0.3992$.) We include our proof, which
+was found independently and is short, in order to keep the paper self-contained.
+
+We assume \eqref{eq:H} and $2E(V)\ge\frac25-\frac1{250}$, and we derive a contradiction. For $v\in V$ let
+$d(v)=\mass{N(v)}$. By Proposition~\ref{prop:independent} we have $d(v)<\frac25$. We put
+\[
+ D(v)=\tfrac25-d(v)>0,\qquad \Delta=\int D=\tfrac25-2E(V)\le\tfrac1{250}.
+\]
+
+\subsection{Complementary halves}
+
+\begin{lemma}[Bisection inequality]\label{lem:bisection}
+Let $a,b,z\colon V\to[0,1]$ with $a+b+z=1$, and suppose that $k=\half-\mass a$ and $k'=\half-\mass b$ are positive. Then
+$\mass z=k+k'$ and
+\[
+ \frac{\mass z}kE(a)+\frac{\mass z}{k'}E(b)+e(a+b,z)+E(z)>\frac2{25}.
+\]
+\end{lemma}
+\begin{proof}
+Let $\tau=k/\mass z$, so $1-\tau=k'/\mass z$. The functions $f=a+\tau z$ and $f'=b+(1-\tau)z$ are fractional halves,
+$E(f)=E(a)+\tau e(a,z)+\tau^2E(z)$ and $E(f')=E(b)+(1-\tau)e(b,z)+(1-\tau)^2E(z)$. So the left-hand side is equal to
+\[
+ \frac{E(f)}\tau+\frac{E(f')}{1-\tau}>\frac1{50}\Bigl(\frac1\tau+\frac1{1-\tau}\Bigr)
+ =\frac1{50\,\tau(1-\tau)}\ge\frac4{50}.\qedhere
+\]
+\end{proof}
+
+\begin{corollary}\label{cor:edge}
+Let $x\sim y$, $Z=V\setminus(N(x)\cup N(y))$ and $\eta=D(x)+D(y)$. Then $\int_ZD+E(Z)<\frac25\eta$.
+\end{corollary}
+\begin{proof}
+The sets $N(x)$ and $N(y)$ are disjoint and independent, and $\mass Z=1-d(x)-d(y)=\frac15+\eta$.
+Lemma~\ref{lem:bisection} with $a=N(x)$, $b=N(y)$ gives $e(V\setminus Z,Z)+E(Z)>\frac2{25}$. As
+$\int_Zd=e(V,Z)=e(V\setminus Z,Z)+2E(Z)$, we get
+$\frac2{25}<\int_Zd-E(Z)=\frac25(\frac15+\eta)-\int_ZD-E(Z)$.
+\end{proof}
+
+Indices of classes are taken modulo $5$. For a partition $V=U_0\sqcup\dots\sqcup U_4$ let
+\[
+ B(U)=2\sum_jE(U_j)+\sum_je(U_{j-1},U_{j+1}).
+\]
+So an edge inside a class counts twice, an edge between two classes at distance two counts once, and an edge between
+consecutive classes does not count.
+
+\begin{corollary}[Five-class inequality]\label{cor:five}
+Let $V=U_0\sqcup\dots\sqcup U_4$ and $s_j=\mass{U_{j-1}}+\mass{U_{j+1}}$. If $s_j<\half$ and
+$\mass{U_{j-2}}+\mass{U_{j+2}}\le\Omega(\half-s_j)$ for every $j$, then $\Delta<\Omega\,B(U)$.
+\end{corollary}
+\begin{proof}
+Let $P_j=U_{j-1}\cup U_{j+1}$. For each $i$ apply Lemma~\ref{lem:bisection} with $a=P_i$, $b=P_{i+1}=U_i\cup U_{i+2}$ and
+$z=U_{i-2}$, and add the five inequalities. The term $E(P_j)$ appears for $i=j$ and for $i=j-1$, with total coefficient
+$(\mass{U_{j-2}}+\mass{U_{j-3}})/(\half-s_j)\le\Omega$. Moreover
+$\sum_i\bigl(e(V\setminus U_i,U_i)+E(U_i)\bigr)=2E(V)-\sum_iE(U_i)\le\frac25-\Delta$. Therefore
+$\Omega\sum_jE(P_j)+\frac25-\Delta>5\cdot\frac2{25}$, that is, $\Delta<\Omega\sum_jE(P_j)$. Finally $\sum_jE(P_j)=B(U)$: an
+edge inside $U_j$ lies in $P_{j-1}$ and in $P_{j+1}$, an edge between $U_{j-1}$ and $U_{j+1}$ lies in $P_j$ only, and an
+edge between consecutive classes lies in none of these sets.
+\end{proof}
+
+\subsection{A pentagon of small deficit}
+
+A \emph{pentagon} is a sequence $(p_0,\dots,p_4)$ of vertices with $p_i\sim p_{i+1}$ for all $i$ modulo $5$; its
+\emph{deficit} is $\sum_iD(p_i)$.
+
+\begin{lemma}\label{lem:goodedge}
+There is an edge $xy$ with $D(x)+D(y)\le2\Delta$.
+\end{lemma}
+\begin{proof}
+Summing over ordered adjacent pairs, and using $\int D^2\ge\Delta^2$,
+\[
+ \sum_{x\sim y}\mu(x)\mu(y)(D(x)+D(y))=2\int dD=2\int\bigl(\tfrac25-D\bigr)D
+ \le2\Delta\bigl(\tfrac25-\Delta\bigr)=2\Delta\sum_{x\sim y}\mu(x)\mu(y),
+\]
+and the last sum is $\frac25-\Delta>0$.
+\end{proof}
+
+\begin{lemma}\label{lem:pentagon}
+There is a pentagon of deficit at most $\frac{79}{500}$.
+\end{lemma}
+\begin{proof}
+Let $xy$ be as in Lemma~\ref{lem:goodedge}, $\eta=D(x)+D(y)\le2\Delta$ and $Z=V\setminus(N(x)\cup N(y))$. Let
+$\Lambda=\{v:D(v)\le\frac1{20}\}$. Then $\mass{V\setminus\Lambda}\le20\Delta$. It is enough to find a vertex
+$z\in Z\cap\Lambda$ with neighbours $v\in N(x)\cap\Lambda$ and $w\in N(y)\cap\Lambda$, because then $(x,v,z,w,y)$ is a
+pentagon of deficit at most $2\Delta+\frac3{20}\le\frac{79}{500}$.
+
+Suppose that there is no such $z$. Then $Z\cap\Lambda=Z_x\sqcup Z_y$, where the vertices of $Z_x$ have no neighbour in
+$N(x)\cap\Lambda$ and those of $Z_y$ have no neighbour in $N(y)\cap\Lambda$. Let $k_x=\half-d(x)$ and $k_y=\half-d(y)$, so
+that $\mass Z=k_x+k_y$. As $\mass{Z_x}+\mass{Z_y}+\mass{Z\setminus\Lambda}=\mass Z$, we may assume by symmetry that
+$\mass{Z_x}+\half\mass{Z\setminus\Lambda}\ge k_x$. Let $g=c\,(Z_x+\half(Z\setminus\Lambda))$ with $c\in(0,1]$ chosen so
+that $\mass g=k_x$. Then $f=N(x)+g$ is a fractional half, and $E(f)=e(N(x),g)+E(g)$. Here
+$E(g)\le E(Z)<\frac25\eta\le\frac45\Delta$ by Corollary~\ref{cor:edge}. The part $N(x)\setminus\Lambda$ of $N(x)$
+contributes at most $\mass{N(x)\setminus\Lambda}\,k_x$ to $e(N(x),g)$, and $k_x=\frac1{10}+D(x)\le\frac15$. The part
+$N(x)\cap\Lambda$ sends no edges to $Z_x$ and contributes at most
+$\half\int_{Z\setminus\Lambda}d\le\frac15\mass{Z\setminus\Lambda}$. Therefore
+\[
+ E(f)<\tfrac15\mass{V\setminus\Lambda}+\tfrac45\Delta\le\tfrac{24}5\Delta\le\tfrac{24}{1250}<\tfrac1{50},
+\]
+contrary to \eqref{eq:H}.
+\end{proof}
+
+\subsection{The classes of a pentagon}
+
+Fix a pentagon $(p_0,\dots,p_4)$ of minimum deficit $S=\sum_iD(p_i)$. By Lemma~\ref{lem:pentagon}, $S\le\frac{79}{500}$.
+For $v\in V$ let $J(v)=\{i:p_i\sim v\}$. As $G$ is triangle-free, $J(v)$ does not contain two consecutive indices. So
+$|J(v)|\le2$, and if $|J(v)|=2$ then $J(v)=\{j-1,j+1\}$ for exactly one $j$. Let
+\[
+ W_j=\{v:J(v)=\{j-1,j+1\}\},\qquad R=\{v:|J(v)|\le1\},\qquad q(v)=2-|J(v)|,
+\]
+$w_j=\mass{W_j}$ and $r=\mass R$. Note that $p_j\in W_j$. For $v\in V$ let $a_j(v)=\mass{N(v)\cap W_j}$. This partition and
+parts (a) and (c) of the next lemma also appear in~\cite{Italiano}.
+
+\begin{lemma}\label{lem:classes}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $W_{j-1}\cup W_{j+1}\subseteq N(p_j)$, and there are no edges between $W_i$ and $W_j$ unless $j=i\pm1$.
+\item $S=\int_Rq$. In particular $r\le S$.
+\item $\frac15-r<w_j<\frac15+r$.
+\item If $x\in W_j$, then $D(x)\ge D(p_j)$.
+\item If $x\in W_j$ and $v\sim x$, then $D(x)\ge D(p_j)+a_{j-1}(v)+a_{j+1}(v)-r$.
+\item For every $v\in V$, with $a_j=a_j(v)$,
+\[
+ \Delta\ge\bigl(\tfrac15-r\bigr)S+\sum_ja_j(a_{j-1}+a_{j+1}-r)^++\int_RD .
+\]
+\item $S<\frac{113}{5000}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The first part is clear. If $j\in\{i,i+2,i-2\}$, then $W_i$ and $W_j$ lie in a common neighbourhood $N(p_m)$, with
+$m=i+1$, $i+1$, $i-1$ respectively.
+
+(b) $\sum_id(p_i)=\int|J(v)|=2-\int q$, and $q=0$ outside $R$. So $S=2-\sum_id(p_i)=\int_Rq$, and $q\ge1$ on $R$.
+
+(c) By (a), $w_{j+1}+w_{j+3}\le d(p_{j+2})<\frac25$ and $w_{j+2}+w_{j+4}\le d(p_{j+3})<\frac25$, while $\sum_iw_i=1-r$. This
+gives the lower bound. The upper bound follows from it and from $w_j+w_{j+2}\le d(p_{j+1})<\frac25$.
+
+(d) Replacing $p_j$ by $x$ in the pentagon gives another pentagon.
+
+(e) By (a), the neighbours of $x$ lie in $W_{j-1}\cup W_{j+1}\cup R$, and they are not neighbours of $v$. So
+$d(x)\le w_{j-1}+w_{j+1}-a_{j-1}(v)-a_{j+1}(v)+r\le d(p_j)-a_{j-1}(v)-a_{j+1}(v)+r$.
+
+(f) By (d) and (e), $D(x)\ge D(p_j)+(a_{j-1}+a_{j+1}-r)^+$ for $x\in W_j\cap N(v)$, and $D(x)\ge D(p_j)$ for the other
+$x\in W_j$. Integrate over $W_0,\dots,W_4$ and $R$, and use $w_jD(p_j)\ge(\frac15-r)D(p_j)$.
+
+(g) By (b) and (f), $\frac1{250}\ge\Delta\ge(\frac15-r)S\ge(\frac15-S)S$. The concave function $t(\frac15-t)$ is greater than
+$\frac1{250}$ at $t=\frac{113}{5000}$ and at $t=\frac{79}{500}$, hence also between them. As $S\le\frac{79}{500}$, we get
+$S<\frac{113}{5000}$.
+\end{proof}
+
+\subsection{Cheap classes and the end of the proof}
+
+Let
+\[
+ \lambda=\frac{1-10r}4,\qquad\beta=\Bigl(\frac15-r\Bigr)\lambda-\frac r2,\qquad K=\frac1{250}-\Bigl(\frac15-r\Bigr)r .
+\]
+As $r<\frac{113}{5000}$ by Lemma~\ref{lem:classes}, we have $\lambda>0$. For $v\in R$ let
+$c_j(v)=2a_j(v)+a_{j-2}(v)+a_{j+2}(v)$. If $v$ is added to the class $W_j$, then $\mu(v)c_j(v)$ is the
+contribution to $B(U)$ of the edges between $v$ and $W_0\cup\dots\cup W_4$.
+
+\begin{lemma}\label{lem:cheap}
+For every $v\in R$ there is $j$ with $c_j(v)\le\beta q(v)+\lambda D(v)$.
+\end{lemma}
+
+The proof uses the following inequalities, valid for $0\le r\le\frac{113}{5000}$, where $m=\beta+\lambda(\frac1{10}-2r)$,
+$\theta=(K+\frac r{20})/(\frac1{10}-r)$ and $b=\beta+\half\lambda(\frac3{20}-r)$:
+\begin{align}
+ &2\beta>r,&&\bigl(\tfrac1{10}-r\bigr)(2\beta-r)>2K+r^2,\label{P1}\\
+ &2m>r,&&(2m-r)^2>2K+r^2,\label{P2}\\
+ &4\beta>3\theta,\quad2\beta>\theta+r,&&(4\beta-3\theta)(2\beta-\theta-r)>K,\label{P3}\\
+ &b>r,&&b(b-r)>K.\label{P4}
+\end{align}
+They follow from the identities
+\begin{align*}
+ 2\beta-r&=\tfrac1{10}-\tfrac72r+5r^2,\\
+ (\tfrac1{10}-r)(2\beta-r)-2K-r^2&=\tfrac1{500}-\tfrac1{20}r+r^2-5r^3,\\
+ 2m-r&=\tfrac3{20}-5r+15r^2,\\
+ (2m-r)^2-2K-r^2&=\tfrac{29}{2000}-\tfrac{11}{10}r+\tfrac{53}2r^2-150r^3+225r^4,\\
+ (\tfrac1{10}-r)(4\beta-3\theta)&=\tfrac1{125}-\tfrac14r+3r^2-10r^3,\\
+ (\tfrac1{10}-r)(2\beta-\theta-r)&=\tfrac3{500}-\tfrac3{10}r+3r^2-5r^3,\\
+ (\tfrac1{10}-r)^2\bigl((4\beta-3\theta)&(2\beta-\theta-r)-K\bigr)\\
+ &=\tfrac1{125000}-\tfrac{11}{10000}r+\tfrac{63}{1000}r^2-\tfrac{27}{20}r^3+\tfrac{49}4r^4-45r^5+50r^6,\\
+ b-r&=\tfrac{11}{160}-\tfrac{41}{16}r+\tfrac{15}4r^2,\\
+ b(b-r)-K&=\tfrac{93}{128000}-\tfrac{107}{1280}r+\tfrac{901}{256}r^2-\tfrac{495}{32}r^3+\tfrac{225}{16}r^4 .
+\end{align*}
+The coefficients of each of these nine polynomials in the Bernstein basis of the interval $[0,\frac{113}{5000}]$ are positive
+rational numbers, so the polynomials are positive on this interval. We checked this in exact arithmetic with a short script,
+and the inequalities are also part of the formalisation.
+
+\begin{proof}[Proof of Lemma~\ref{lem:cheap}]
+Write $a_j=a_j(v)$ and $X=\sum_ja_j(a_{j-1}+a_{j+1}-r)^+$. By parts (b), (f) and (g) of Lemma~\ref{lem:classes} we have
+$r\le S<\frac{113}{5000}$ and
+\begin{equation}\label{eq:X}
+ X\le\Delta-\bigl(\tfrac15-r\bigr)S\le K .
+\end{equation}
+Moreover
+\begin{equation}\label{eq:Dv}
+ D(v)\ge\tfrac25-\sum_ja_j-r .
+\end{equation}
+Suppose that $c_j(v)>\beta q(v)+\lambda D(v)$ for every $j$.
+
+\emph{Case 1: $v$ has a neighbour $p_i$ in the pentagon.} Then $q(v)=1$, and $a_{i-1}=a_{i+1}=0$ because $N(p_i)$ is
+independent. With $A=a_{i+2}$ and $B=a_{i-2}$ we have $c_{i+1}(v)=B$ and $c_{i-1}(v)=A$, so
+$A,B>\beta+\lambda D(v)\ge\beta$. Moreover $X\ge A(B-r)+B(A-r)$, which with \eqref{eq:X} gives
+\begin{equation}\label{eq:AB}
+ (2A-r)(2B-r)\le2K+r^2 .
+\end{equation}
+If $\max(A,B)\ge\frac1{20}$, then the left-hand side is at least $(\frac1{10}-r)(2\beta-r)$, contrary to \eqref{P1}. So
+$A,B<\frac1{20}$. As $a_i\le w_i\le\frac15+r$, \eqref{eq:Dv} gives $D(v)\ge\frac1{10}-2r$. Hence $A,B>m$, and \eqref{eq:AB}
+contradicts \eqref{P2}.
+
+\emph{Case 2: $v$ has no neighbour in the pentagon.} Then $q(v)=2$. Let $t_j=a_{j-1}+a_{j+1}$, so that
+$X=\sum_ja_j(t_j-r)^+$ and $c_j(v)=t_{j-1}+t_{j+1}$.
+
+Suppose first that $a_i\ge\frac1{20}$ for some $i$, say $i=0$. Since $t_1,t_4\ge a_0$,
+\[
+ K\ge X\ge a_0(t_0-r)+(a_1+a_4)(a_0-r)=t_0(2a_0-r)-ra_0 .
+\]
+We claim that $t_0\le\theta$, that is, $t_0(\frac1{10}-r)\le K+\frac r{20}$. This is clear if $2t_0\le r$, since $K\ge X\ge0$.
+If $2t_0>r$, then $K\ge a_0(2t_0-r)-rt_0\ge\frac1{20}(2t_0-r)-rt_0$, which is the claim. From $t_0+t_2=c_1(v)>2\beta$ and
+$t_0+t_3=c_4(v)>2\beta$ we get $t_2,t_3>2\beta-\theta>r$. Also $a_2+a_3=t_2+t_3-t_0>4\beta-3t_0\ge4\beta-3\theta$. Hence
+\[
+ K\ge X\ge a_2(t_2-r)+a_3(t_3-r)\ge(4\beta-3\theta)(2\beta-\theta-r),
+\]
+contrary to \eqref{P3}.
+
+Suppose now that $a_j<\frac1{20}$ for all $j$. Then $\sum_ja_j<\frac14$, so $D(v)\ge\frac3{20}-r$ by \eqref{eq:Dv}, and
+$t_{j-1}+t_{j+1}=c_j(v)>2b$ for every $j$. So the set $\{j:t_j\le b\}$ does not contain two indices at distance two. Hence it
+is contained in a set of two consecutive indices, and there is $k$ with $t_{k-1},t_k,t_{k+1}>b$. As $b>r$,
+\[
+ K\ge X\ge a_{k-1}(t_{k-1}-r)+a_{k+1}(t_{k+1}-r)\ge(b-r)(a_{k-1}+a_{k+1})=(b-r)t_k\ge(b-r)b,
+\]
+contrary to \eqref{P4}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dense}]
+For each $v\in R$ choose $j$ as in Lemma~\ref{lem:cheap} and add $v$ to $W_j$. We get a partition
+$V=U_0\sqcup\dots\sqcup U_4$ with $W_j\subseteq U_j$. With $s_j=\mass{U_{j-1}}+\mass{U_{j+1}}$ we have
+$s_j\le d(p_j)+r\le\frac25+r<\half$ and $\mass{U_j}\ge w_j\ge\frac15-r$. Hence, for every $j$,
+\[
+ \frac{\mass{U_{j-2}}+\mass{U_{j+2}}}{\half-s_j}
+ =\frac{(\half-s_j)+(\half-\mass{U_j})}{\half-s_j}\le1+\frac{\frac3{10}+r}{\frac1{10}-r}
+ =\frac{\frac25}{\frac1{10}-r}=\frac1\lambda .
+\]
+By Corollary~\ref{cor:five}, $\lambda\Delta<B(U)$. By Lemma~\ref{lem:classes}(a) no edge inside $W_0\cup\dots\cup W_4$
+contributes to $B(U)$. The edges between $R$ and $W_0\cup\dots\cup W_4$ contribute at most
+$\int_R(\beta q+\lambda D)=\beta S+\lambda\int_RD$, and the edges inside $R$ contribute at most
+$2E(R)\le\half r^2\le\half rS$ by Lemma~\ref{lem:mantel}. Together with Lemma~\ref{lem:classes}(f),
+\[
+ \lambda\bigl(\tfrac15-r\bigr)S+\lambda\int_RD\le\lambda\Delta<\beta S+\lambda\int_RD+\tfrac r2S .
+\]
+But $\beta+\frac r2=\lambda(\frac15-r)$, so this is a contradiction.
+\end{proof}
