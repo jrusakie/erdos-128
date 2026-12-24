@@ -11,6 +11,12 @@ if grep -rnwE 'sorry|native_decide|axiom' --include='*.lean' Erdos128 Erdos128.l
   exit 1
 fi
 lake build Erdos128
+# Compiled files whose source no longer exists (from an older revision) would be replayed as well.
+lib=.lake/build/lib/lean
+find "$lib/Erdos128" -name '*.olean' | while read -r file; do
+  module="${file#"$lib"/}"
+  [ -f "${module%.olean}.lean" ] || rm -f "${file%.olean}".*
+done
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 lake env lean CheckAxioms.lean | tee "$log"
