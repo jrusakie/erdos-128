@@ -3,7 +3,7 @@
 Theorems~\ref{thm:main} and~\ref{thm:weighted} and all lemmas that are used in their proofs have been formalised in Lean~4 (version 4.34.1)
 with Mathlib. The Lean files, and the programs that found the certificates, are in the repository
 \url{https://github.com/jrusakie/erdos-128}. The formal statement of Theorem~\ref{thm:main} is the one posted in~\cite{L4H}. It uses the definition of the four families of Vega
-graphs that is recalled in Section~\ref{sec:line}, an arbitrary simple graph on a finite vertex type, and an arbitrary map that preserves
+graphs that is recalled in Section~\ref{sec:line}, an arbitrary simple graph on the vertex set $\{0,\dots,n-1\}$ (the type \texttt{Fin n}), and an arbitrary map that preserves
 adjacency. Table~\ref{tab:lean} shows where the parts of the proof can be found.
 
 \begin{table}[ht]
@@ -37,8 +37,9 @@ standard axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sou
 \texttt{decide +kernel}. So the checker is evaluated by the kernel, and the compiler of Lean is not trusted. The kernel uses the library GMP for
 the arithmetic of large natural numbers.
 
-Independently of Lean, the program that writes the Lean files checks every certificate in exact integer arithmetic, with a separate
-implementation of the rules of Section~\ref{sec:rules}.
+Independently of Lean, the program that shortens the certificates checks all halves, rotations and contradictions in exact integer arithmetic,
+with a separate implementation of the rules of Section~\ref{sec:rules}. In addition, a copy of the development for Lean 4.35.0 was exported, and the proofs of
+Theorems~\ref{thm:main} and~\ref{thm:weighted}, with everything on which they depend, were accepted by NanoDa, an independent implementation of the kernel of Lean.
 
 \subsection*{Use of artificial intelligence}
 The proof, the programs, the Lean code and the text were produced by an AI system (Claude Opus 5.6, Anthropic) on the request

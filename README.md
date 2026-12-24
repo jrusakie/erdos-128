@@ -18,11 +18,12 @@ The Vega graphs are an infinite family that appears in the structure theory of d
 * **Known before.** Index two, in Lean, by contributors of open-math-agents (12 December 2026).
 * **Related earlier work.** The [Master's thesis of C. Bispo](https://doi.org/10.11606/D.45.2024.tde-21082025-115625) (2024) has a proposition on Vega graphs without the two centres and a theorem on index at least 29. The introduction of the paper explains which graphs, as we read it, the proof of that theorem covers. A [2024 abstract](https://www.lawcg.mat.br/lawcg24/LAWCG2024-annals.pdf) (p. 42) by Bispo, Mendonça, Mota and Parente announces the result for graphs homomorphic to a Vega graph minus "some vertex", without a proof. If any vertex is meant, this contains the general statement. The 2026 paper by three of these authors states the general question as open.
 * **New, to our knowledge.** A complete public proof for all graphs homomorphic to a Vega graph of index three or larger.
+* **Consequence.** With a published [structure theorem](https://arxiv.org/abs/2406.10745) of Łuczak, Polcyn and Reiher it follows that every counterexample to the conjecture has vertices $x_1,\dots,x_{3m}$ with $2\le m\le4$, repetitions allowed, such that every vertex is adjacent to $x_i$ for at most $m$ of the indices $i$ (Corollary 1.4). This corollary and Corollary 1.3 are not formalised in Lean.
 * **Scope.** This is a special class of triangle-free graphs. The general bound for the conjecture is not improved.
 
-The proof is computer-assisted. All Vega graphs are embedded in one infinite graph, and a counterexample would give a solution of a system of inequalities in 20 real unknowns. A branch-and-bound certificate with 14,015 leaves shows that there is no solution. The certificate is in the Lean files and is checked by the kernel of Lean. The [programs](code/vega) that found it do not have to be trusted.
+The proof is computer-assisted. All Vega graphs are embedded in one infinite graph, and a counterexample would give a solution of a system of inequalities in 20 real unknowns. A branch-and-bound certificate with 15,944 leaves shows that there is no solution. The certificate is in the Lean files and is checked by the kernel of Lean. The [programs](code/vega) that found it do not have to be trusted.
 
-The Lean statement is the one posted by [Lean4Human](https://github.com/lean4human/L4H-20261212-210252-2F70-VegaHomomorphicSparseHalves), copied into [Vega/Reduction.lean](lean/Erdos128/Vega/Reduction.lean).
+The Lean statement is the one posted by [Lean4Human](https://github.com/lean4human/L4H-20261212-210252-2F70-VegaHomomorphicSparseHalves), copied into [Vega/Reduction.lean](lean/Erdos128/Vega/Reduction.lean). Its automatic check [accepted this proof](https://github.com/lean4human/L4H-20261212-210252-2F70-VegaHomomorphicSparseHalves/pull/2) on 24 December 2026, in a version in which the certificate is cut into smaller pieces.
 
 ## B. Just below independence density 2/5
 
@@ -36,14 +37,14 @@ The proof is finite. It uses neither graph limits nor regularity. A counterexamp
 
 ## Verification
 
-Both main theorems, and all numbered theorems, propositions, lemmas and corollaries of the two papers, are formalised in Lean 4.34.1 with Mathlib, without `sorry` or `native_decide`. They depend only on `propext`, `Classical.choice` and `Quot.sound`. Remarks are not formalised.
+Both main theorems, and all numbered theorems, propositions, lemmas and corollaries of the two papers except Corollaries 1.3 and 1.4 of paper A, are formalised in Lean 4.34.1 with Mathlib, without `sorry` or `native_decide`. They depend only on `propext`, `Classical.choice` and `Quot.sound`. Remarks are not formalised.
 
 ```sh
 (cd lean && lake exe cache get)
 bash verify.sh
 ```
 
-The certificate files of paper A have 75 MB, so the first build takes longer than the size of the proof suggests.
+The certificate of paper A has 5.6 MB. The first public version, in revision [`c36bdea`](https://github.com/jrusakie/erdos-128/tree/c36bdea), has 14,015 leaves and 75 MB. The definition of a certificate in Section 5 of the paper was incomplete in that revision and is corrected here. The Lean proof was not affected.
 
 | Material | Scope |
 |---|---|

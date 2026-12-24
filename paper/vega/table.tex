@@ -1,22 +1,22 @@
 \begin{table}[ht]
 \centering\small
-\begin{tabular}{@{}rrrrrrr@{}}
+\begin{tabular}{@{}rrrrrrrr@{}}
 \hline
-$256\,h$ & leaves & halves and rotations & theorems & files & size (MB) & time (s)\\ \hline
-$0$--$64$ & 103 & 698 & 3 & 1 & 0.6 & 8\\
-$64$--$102$ & 4\,659 & 24\,646 & 146 & 18 & 24.7 & 200\\
-$102$--$128$ & 5\,928 & 33\,877 & 203 & 25 & 34.2 & 309\\
-$128$--$154$ & 1\,390 & 7\,324 & 42 & 6 & 7.4 & 58\\
-$154$--$179$ & 613 & 2\,846 & 38 & 2 & 2.8 & 21\\
-$179$--$192$ & 666 & 2\,769 & 40 & 2 & 2.5 & 22\\
-$192$--$205$ & 402 & 1\,886 & 28 & 2 & 1.8 & 16\\
-$205$--$218$ & 231 & 1\,151 & 11 & 1 & 1.2 & 11\\
-$218$--$256$ & 23 & 129 & 1 & 1 & 0.1 & 5\\
+$256\,h$ & leaves & halves & rotations & theorems & files & size (MB) & time (s)\\ \hline
+$0$--$64$ & 152 & 440 & 0 & 3 & 1 & 0.06 & 10\\
+$64$--$102$ & 7\,189 & 14\,820 & 0 & 121 & 3 & 2.37 & 194\\
+$102$--$128$ & 3\,852 & 7\,681 & 0 & 112 & 2 & 1.34 & 114\\
+$128$--$154$ & 1\,728 & 4\,178 & 0 & 66 & 1 & 0.67 & 48\\
+$154$--$179$ & 1\,099 & 2\,161 & 2 & 34 & 1 & 0.38 & 34\\
+$179$--$192$ & 1\,063 & 1\,982 & 47 & 32 & 1 & 0.37 & 34\\
+$192$--$205$ & 430 & 877 & 40 & 11 & 1 & 0.16 & 19\\
+$205$--$218$ & 368 & 738 & 85 & 10 & 1 & 0.17 & 19\\
+$218$--$256$ & 63 & 153 & 23 & 1 & 1 & 0.03 & 15\\
 \hline
-all & 14\,015 & 75\,326 & 512 & 58 & 75.2 & 650\\
+all & 15\,944 & 33\,030 & 197 & 390 & 12 & 5.56 & 485\\
 \hline
 \end{tabular}
-\par\medskip\caption{The certificates. A rule that is used in several subtrees is counted for each of them. The time is the time for the verification by Lean
+\par\medskip\caption{The certificates. A half or a rotation that is used in several subtrees is counted for each of them. The time is the time for the verification by Lean
 on one laptop, summed over the files. The size and the time include the nine
 short files that join the subtrees, which are not counted in the column ``files''.}\label{tab:data}
 \end{table}

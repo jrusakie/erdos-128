@@ -1,6 +1,6 @@
-"""parallel driver: run14.py c0 c1 tmax procs [logdir|-]    range of h in units 1/256;  env NH,NV,NST,POOL,MARG"""
-import bb14,multiprocessing as mp
-from bb14 import *
+"""Parallel driver of the search.   run.py c0 c1 seconds processes certdir     (range of h in units 1/256)"""
+import multiprocessing as mp
+from search import *
 def worker(args,q,stat,prog,stop,logf,pid):
     log=open(logf,'wb') if logf else None;o=Solver(log=log,procid=pid);loc=[]
     while not stop.value:
@@ -32,5 +32,5 @@ def main():
         time.sleep(.5)
         if time.time()-last>30: last=time.time();print(st(),flush=True)
         if not any(p.is_alive() for p in P): print('all workers dead');break
-    done=stat[1]==0;stop.value=1;print('DONE' if done else 'STOP',(c0,c1),{k:os.environ.get(k) for k in ('NH','NV','NST','POOL','MARG','MUB','ROT')},st(),flush=True);[p.join(2) for p in P];[p.terminate() for p in P]
+    done=stat[1]==0;stop.value=1;print('DONE' if done else 'STOP',(c0,c1),st(),flush=True);[p.join(2) for p in P];[p.terminate() for p in P]
 if __name__=='__main__': main()

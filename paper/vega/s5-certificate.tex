@@ -5,7 +5,7 @@
 The system \ref{S:mass}--\ref{S:rot} has no solution in real numbers.
 \end{theorem}
 
-The proof is a computer proof. The set of all vectors of masses is divided into $14\,015$ polytopes. For each
+The proof is a computer proof. The set of all vectors of masses is divided into $15\,944$ polytopes. For each
 polytope we give finitely many inequalities that hold for every solution of the system in this polytope, and a nonnegative
 combination of them that is absurd. The certificate was found with floating-point arithmetic, but it consists of integers,
 and it is checked with integers. In this section we describe what is checked and why this is sufficient. The checker, the proof that
@@ -66,8 +66,9 @@ and use that $\varepsilon_{kl}-w_kw_l\le0$.
 \end{proof}
 
 In the applications $S$, $\phi_k$ and $a_k$ are integers and the $M_k$ are linear forms. So the left-hand side of
-\eqref{eq:halfrow} is a quadratic form. The fraction $\theta_k$ of the class $k$ that is taken into the half is not constant on
-the polytope; only the mass that is taken is a linear function of the masses. The first bound in \eqref{eq:twobounds} is exact
+\eqref{eq:halfrow} is a quadratic form. For all classes except at most one, the fraction $\theta_k$ that is taken into the half is constant:
+$M_k=\phi_kw_k$. One class $l$ completes the half. Its fraction $\theta_l$ is not constant on the polytope; only the mass $M_l$ is a
+linear function of the masses. The first bound in \eqref{eq:twobounds} is exact
 if $\theta_k$ and $\theta_l$ are constant. The second bound is exact if $\varepsilon_{kl}=w_kw_l$. If $a_k=0$ or $a_l=0$, it is
 the trivial bound for the edges between the two parts.
 
@@ -98,13 +99,19 @@ belongs to the node belongs to one of the two new nodes.
 
 \subsubsection*{Halves}
 % Lean: Erdos128.Vega.rule_sound (lean/Erdos128/Vega/Half.lean)
-Let integers $S,\phi_k,a_k$ and linear forms $M_k$ be given with $S\ge1$, $0\le\phi_k\le S$ and $a_k\ge0$ such that the forms
+Let $S=2^{17}$. A half is given by a class $l$, integers $0\le\phi_k\le S$ for the classes $k\ne l$, integers $0\le a,b\le S$, a
+linear form $Z=\sum_{L\in\mathcal L}y_LL$ with integers $y_L\ge0$, and a choice between the two numbers \eqref{eq:twobounds} for every undecided
+pair that contains $l$. We put
 \[
- M_k,\quad\phi_kw_k-M_k\quad(0\le k\le13),\qquad M_k-a_kw_k\quad(0\le k\le5),\qquad2\sum_{k=0}^{13}M_k-S\,T
+ M_k=\phi_kw_k\quad(k\ne l),\qquad M_l=\tfrac S2\,T-\sum_{k\ne l}\phi_kw_k+Z .
 \]
-are certified by $\mathcal L$, and let a choice between the two numbers \eqref{eq:twobounds} be given for every undecided pair. Then we may
-add the left-hand side of \eqref{eq:halfrow} to $\mathcal Q$. By Lemma~\ref{lem:halfrow} every solution that belongs to the node
-belongs to the new node.
+If the two forms $M_l-a\,w_l$ and $b\,w_l-M_l$ are certified by $\mathcal L$, then we may add the left-hand side of \eqref{eq:halfrow} to
+$\mathcal Q$, where $\phi_l=b$, $a_l=a$, and $a_k=\phi_k$ for $k\ne l$. Indeed, at every solution that belongs to the node we have
+$aw_l\le M_l\le bw_l$ and $2\sum_kM_k=S+2Z\ge S$, so by Lemma~\ref{lem:halfrow} the solution belongs to the new node. For an
+undecided pair that does not contain $l$ the two numbers \eqref{eq:twobounds} are equal.
+
+There is also a variant without the class $l$. Then all $\phi_k$ are given, $M_k=\phi_kw_k$ for all $k$, and the form
+$\sum_k\phi_kw_k-\frac S2\,T-Z$ has to be certified by $\mathcal L$.
 
 \subsubsection*{Rotation}
 % Lean: Erdos128.Vega.rot_sound (lean/Erdos128/Vega/Root.lean)
@@ -117,7 +124,7 @@ are nonnegative. Then we may add to $\mathcal Q$ the inequality in \ref{S:rot} f
 
 \subsubsection*{Contradiction}
 % Lean: Erdos128.Vega.leaf_sound (lean/Erdos128/Vega/Combine.lean)
-A node is a \emph{contradiction} if there are nonnegative integers $y_{LL'}$, $z_Q$, $u_i$ and linear forms $q_i$ such that all
+A node is a \emph{contradiction} if there are nonnegative integers $y_{LL'}$, $z_Q$, nonnegative rational numbers $u_i$ and linear forms $q_i$ such that all
 coefficients of the quadratic form
 \[
  T^2+\sum_{L,L'\in\mathcal L}y_{LL'}LL'+\sum_{Q\in\mathcal Q}z_QQ+\sum_iu_iq_i^2
@@ -125,13 +132,13 @@ coefficients of the quadratic form
 are nonpositive. No solution belongs to such a node, because the value of this form at a solution would be at least $T^2=1$ and
 at most $0$.
 
-\subsubsection*{Rounding}
-The coefficients of the forms that are added to $\mathcal Q$ have up to $92$ bits. To keep the numbers small, the checker divides these
-forms by $2^{50}$ and rounds every coefficient up. The variables and the edge masses are nonnegative at every solution, so
-a form that is nonnegative there remains nonnegative.
+The certificate contains only the numbers $z_Q$ and $y_{LL'}/2^{22}$, which are integers with at most $30$ binary digits. The squares are calculated by the checker. It takes the negative of the sum of the
+first three terms, multiplied by a power of two, and eliminates the thirteen variables one after the other by completing the square. The quotients
+are rounded to integers. The rounding errors need no analysis: whatever numbers $u_i\ge0$ and
+forms $q_i$ the calculation gives, the final test of the coefficients is sufficient.
 
-A \emph{certificate} for a node is a finite tree of nodes in which every node is obtained by one of the rules from the node above it and
-in which every leaf is a contradiction. We have shown:
+A \emph{certificate} for a node is a finite tree with this node at the top. Every leaf of the tree is a contradiction. Below every other node are exactly the nodes that
+one of the rules gives for it: both new nodes for a splitting, and the one new node for a half or a rotation. We have shown:
 
 % Lean: Erdos128.Vega.chk_sound, run_sound and Bad.split (lean/Erdos128/Vega/Sound.lean)
 \begin{proposition}\label{prop:sound}
@@ -149,18 +156,23 @@ one integer. Let $X=2^{96}$. The variable $v_i$ is represented by $X^{r_i}$, whe
 is an optimal Golomb ruler. The $91$ sums $r_i+r_j$ with $i\le j$ are pairwise different, so the product of two packed linear forms is the
 packed product of the forms. The six edge masses are represented by $X^s$ with $s\in\{1,3,6,8,9,11\}$, and these numbers are not
 sums $r_i+r_j$. All coefficients that occur have absolute value less than $2^{95}$, and the signs of all $213$ digits of a packed form are
-tested with one bitwise operation on the integer. The proof of soundness keeps track of the bounds for the digits.
+tested with one bitwise operation on the integer. The checker verifies that the coefficients of every form that is added to $\mathcal Q$ have absolute value at
+most $2^{42}$ in a suitable scaling. The proof of soundness keeps track of the bounds for the digits.
+
+A certificate is a list of integers, one for each split, half, rotation and leaf, in depth-first order. The two last binary digits
+tell the kind. The remaining digits contain the data in fields of variable width. For example, the fractions $\phi_k/S$ have $8$, $11$, $14$ or $17$
+binary digits.
 
 The checker is written with the primitive recursors and with those operations on natural numbers for which the kernel uses a library for long integers.
-In this way a contradiction is verified in a few milliseconds.
+In this way Lean needs $0.03$ seconds for each leaf on average, including the halves.
 
 \subsection{The certificate}
 Let $h=\sum_{k=0}^5w_k$ be the mass of the border. We divide the interval $[0,1]$ of the possible values of $h$ at the points
 \[
  \tfrac1{256}\cdot(64,\,102,\,128,\,154,\,179,\,192,\,205,\,218)
 \]
-and give a certificate for each of the nine nodes that arise from the root by adding the two bounds for $h$. Each certificate is cut into
-subtrees with at most $60$ leaves, and every subtree is a separate theorem in Lean. Table~\ref{tab:data} shows the size of the
+and give a certificate for each of the nine nodes that arise from the root by adding the bounds for $h$ (one bound for the first and for the last interval, and two for the others). Each certificate is cut into
+subtrees with at most $120$ leaves, and every subtree is a separate theorem in Lean. Table~\ref{tab:data} shows the size of the
 certificates. Together with Proposition~\ref{prop:sound} they prove Theorem~\ref{thm:nosolution}.
 
 \input{table}
@@ -173,24 +185,30 @@ at most its value in $G^+$, and part~(a), applied to $G^+$ and $\mu$, gives the 
 \end{proof}
 
 \subsection{How the certificate was found}
-What follows is not needed for the proof. The certificate was found by a branch-and-bound program. For a node $(\mathcal L,\mathcal Q)$ it
+What follows is not needed for the proof. The certificate was found in two steps. The first step is a branch-and-bound program. For a node $(\mathcal L,\mathcal Q)$ it
 considers the linear relaxation in which every product $v_iv_j$ is replaced by a new variable. The constraints are the products
 $LL'\ge0$ for $L,L'\in\mathcal L$, the forms in $\mathcal Q$, and squares $q^2\ge0$ of linear forms, and we maximise the number $s$ such that,
 after a suitable normalisation, \ref{S:dens}, \eqref{eq:rotroot}, the rotation inequalities and all inequalities that come from halves hold with $s$ on the right-hand
 side in place of $0$. Violated constraints are added step by step. If the
-maximum of $s$ is negative, then the dual solution gives the multipliers of a contradiction. These multipliers are rounded to integers, and
-the sum is recalculated exactly.
+maximum of $s$ is negative, then the dual solution gives the multipliers of a contradiction.
 
 Otherwise the program looks for halves whose inequality \eqref{eq:halfrow} is violated by the current solution of the relaxation.
 It uses two sources. The first are the extreme points of the set of halves for the current masses: up to one class they consist of full classes,
 and the mass that is taken from the last class is $\half T-\sum w_k$ with the sum over the full classes. The second source is a local search over all
-data $(\phi_k,a_k,M_k)$ that are certified by $\mathcal L$, by the Frank--Wolfe method.
+data $(\phi_k,a_k,M_k)$ with one completing class that are certified by $\mathcal L$, by the Frank--Wolfe method.
 
 If no further progress is made, the node is split. There are two kinds of splitting hyperplanes. Either $F=0$ describes the masses for which
 a given set of full classes has mass $\half$, or for which such a set together with a further class has mass $\half$. Or it describes the
 masses for which the fraction of a border class that is needed to complete a given set of classes to a half is a fixed number.
 In addition, the mass of one class can be split at its current value. The program tries several candidates and takes the one that
 gives the best bounds.
+
+The second step makes the certificate short. The fractions $\phi_k$ are rounded to a few binary digits such that the two forms in the rule for halves are
+still certified, if necessary with a small integer program. After this change the multipliers of the contradictions are calculated again. For every leaf the
+program solves semidefinite programs: it looks for numbers $y_{LL'},z_Q\ge0$, most of them zero, such that the quadratic form in the rule
+for contradictions, without the squares, is negative definite in the variables $v_i$ and has negative coefficients at the edge masses. Then it rounds these numbers to as few binary digits as possible. For this purpose it carries out the elimination
+of the checker in exact integer arithmetic. If this is not possible for a leaf, the first step is repeated for the leaf with more slack. Our first
+certificate, for which only the first step was used, has $14\,015$ leaves and a size of $75$~MB.
 
 \begin{remark}\label{rem:numerical}
 The following observations are numerical, and they are not used in the proof.

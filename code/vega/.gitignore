@@ -1,4 +1,5 @@
-cert/
-logs/
-lean/
 *.dylib
+logs/
+cert/
+codes/
+lean/

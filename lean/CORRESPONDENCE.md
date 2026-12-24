@@ -64,6 +64,7 @@ Numbers refer to [vega.pdf](../vega.pdf). All names live in the namespace `Erdos
 |---|---|---|---|
 | Theorem 1.1 | `Vega.vega_sparse_half` | `Vega/Main` | the statement `Vega.Target.wishpool_target_prop` is in `Vega/Reduction` |
 | Theorem 1.2 | `Vega.vega_weighted_sparse_half` | `Vega/Main` | `W.Q g g / 2` is `E(g)` |
+| Corollaries 1.3, 1.4 | not formalised | | they use the structure theorems of Brandt–Thomassé and of Łuczak–Polcyn–Reiher, which are not formalised here |
 | Lemma 2.1 | `WG.rounding` | `Rounding` | |
 | Lemma 2.2 | `WG.mantel` | `Basic` | multiplied by 2 |
 | Lemma 2.3 | `WG.indep_exists_g`, `WG.indep_exists_h` | `Independent` | |

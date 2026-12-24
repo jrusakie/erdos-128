@@ -29,86 +29,126 @@ private theorem mass_nonneg (h : ∀ i, 0 ≤ mass v i) : ∀ i, 0 ≤ v i := by
   | 11 => exact h 12
   | 12 => exact h 13
 
-private theorem and_left {a b : Bool} (h : and a b = true) : a = true :=
-  (Bool.and_eq_true_iff.1 h).1
+/-- One of the open nodes admits the masses `v, e`. -/
+def Live (v : Fin 13 → ℝ) (e : Fin 6 → ℝ) (s : Stk) : Prop :=
+  Stk.rec (motive := fun _ => Prop) False
+    (fun T n R m _ ih => (TabT v T n ∧ TabR v e R m) ∨ ih) s
 
-private theorem and_right {a b : Bool} (h : and a b = true) : b = true :=
-  (Bool.and_eq_true_iff.1 h).2
+seal Chk.w0 Chk.w1 Chk.w2 Chk.w3 Chk.w4 Chk.w5 Chk.w6 Chk.w7 Chk.w8 Chk.w9 Chk.w10 Chk.w11 Chk.w12
+  Chk.w13 Chk.ruleOK Chk.ruleRow Chk.pushR Chk.push Chk.expand Chk.one Chk.rotOK Chk.rotRow
+  Chk.leafOK Chk.small Chk.code Chk.rest Chk.comb Chk.fr Chk.pex Chk.tail Chk.modes
 
-private theorem phi_lt (c : ℕ) : Chk.phi c < 2 ^ 33 := Nat.mod_lt _ (Nat.two_pow_pos 33)
-
-section
-
-attribute [local irreducible] Chk.w0 Chk.w1 Chk.w2 Chk.w3 Chk.w4 Chk.w5 Chk.w6 Chk.w7 Chk.w8 Chk.w9
-  Chk.w10 Chk.w11 Chk.w12 Chk.w13 Chk.clsOK Chk.cls Chk.sumOK Chk.sum14 Chk.halfRow Chk.pushR
-  Chk.push Chk.expand Chk.one Chk.rotOK Chk.rotRow Chk.leafOK Chk.phi Chk.lowOK
+private theorem smul_push (hv : ∀ i, 0 ≤ v i) (he : ∀ t, 0 ≤ e t) {R m : ℕ} (h : TabR v e R m)
+    {B N : ℤ} {x : ℝ} (hN : Quad v e B N x) (hB : B ≤ 2 ^ 94) (hx : 0 ≤ x) (k l : ℕ)
+    (hkl : k + l = 92) (hs : Chk.small l N = true) :
+    TabR v e (Chk.pushR R m (Int.mul (Int.ofNat (Nat.pow 2 k)) N)) (m + 1) := by
+  have h1 := (hN.small hB (by omega) hs).smul ((Nat.pow 2 k : ℕ) : ℤ)
+  refine h.push hv he (h1.mono ?_) (mul_nonneg (by positivity) hx)
+  rw [Nat.abs_cast, show ((Nat.pow 2 k : ℕ) : ℤ) = 2 ^ k from Nat.cast_pow 2 k, ← pow_add, hkl]
 
 /-- The checker accepts only certificates of contradictions. -/
-theorem chk_sound (h : P2 (mass v) e) (t : Tr) : ∀ T n R m : ℕ, TabT v T n → TabR v e R m →
-    Chk.chk t T n R m = true → False := by
+theorem chk_sound (h : P2 (mass v) e) (cs : List ℕ) : ∀ s : Stk, Live v e s →
+    Chk.chk cs s = true → False := by
   have hv := mass_nonneg h.w0
-  induction t with
-  | leaf g r q =>
-    intro T n R m hT hR hc
-    exact leaf_sound hv h.e0 h.w1 hT hR hc
-  | split c l r ihl ihr =>
-    intro T n R m hT hR hc
-    rcases le_total 0 (cval v c) with h0 | h0
-    · exact ihl _ _ _ _ (hT.push c h0) hR (and_left hc)
-    · exact ihr _ _ _ _ (hT.push_neg c h0) hR (and_right hc)
-  | rule hd c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 b0 b1 b2 b3 b4 b5 tau t ih =>
-    intro T n R m hT hR hc
-    have a0 := and_left hc
-    have a1 := and_right a0
-    have a2 := and_right a1
-    have a3 := and_right a2
-    have a4 := and_right a3
-    have a5 := and_right a4
-    have a6 := and_right a5
-    have a7 := and_right a6
-    have a8 := and_right a7
-    have a9 := and_right a8
-    have a10 := and_right a9
-    have a11 := and_right a10
-    have a12 := and_right a11
-    have a13 := and_right a12
-    have a14 := and_right a13
-    have l0 := and_left a14
-    have l1 := and_right l0
-    have l2 := and_right l1
-    have l3 := and_right l2
-    have l4 := and_right l3
-    obtain ⟨x, hx, hN⟩ := rule_sound h hT (Chk.phi hd) (Nat.shiftRight hd 33) tau (phi_lt hd)
-      ![c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13]
-      ![b0, b1, b2, b3, b4, b5, 0, 0, 0, 0, 0, 0, 0, 0] (fun i => by
-        match i with
-        | 0 => exact and_left a0
-        | 1 => exact and_left a1
-        | 2 => exact and_left a2
-        | 3 => exact and_left a3
-        | 4 => exact and_left a4
-        | 5 => exact and_left a5
-        | 6 => exact and_left a6
-        | 7 => exact and_left a7
-        | 8 => exact and_left a8
-        | 9 => exact and_left a9
-        | 10 => exact and_left a10
-        | 11 => exact and_left a11
-        | 12 => exact and_left a12
-        | 13 => exact and_left a13) (fun i => by
-        match i with
-        | 0 => exact and_left l0
-        | 1 => exact and_left l1
-        | 2 => exact and_left l2
-        | 3 => exact and_left l3
-        | 4 => exact and_left l4
-        | 5 => exact and_right l4
-        | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 => exact low_zero _ _ _) (and_right a14)
-    exact ih _ _ _ _ hT (hR.push hv h.e0 hN hx) (and_right hc)
-  | rot l K c t ih =>
-    intro T n R m hT hR hc
-    obtain ⟨x, hx, hN⟩ := rot_sound h hT (and_left hc)
-    exact ih _ _ _ _ hT (hR.push hv h.e0 hN hx) (and_right hc)
+  induction cs with
+  | nil =>
+    intro s hs hc
+    cases s with
+    | nil => exact hs
+    | cons T n R m s => exact Bool.false_ne_true hc
+  | cons c cs ih =>
+    intro s hs hc
+    cases s with
+    | nil => exact hs
+    | cons T n R m s =>
+      have hs : (TabT v T n ∧ TabR v e R m) ∨ Live v e s := hs
+      match h4 : Nat.mod c 4 with
+      | 0 =>
+        have hc : Chk.chk cs (Stk.cons (Chk.push T n (Chk.expand 12 (Chk.code (Nat.shiftRight c 2))))
+            (Nat.succ n) R m (Stk.cons (Chk.push T n (Nat.sub (Nat.mul 4096 Chk.one)
+              (Chk.expand 12 (Chk.code (Nat.shiftRight c 2))))) (Nat.succ n) R m s)) = true := by
+          unfold Chk.chk at hc ⊢
+          dsimp only at hc
+          rw [h4] at hc
+          exact hc
+        refine ih _ ?_ hc
+        rcases hs with ⟨hT, hR⟩ | hs
+        · rcases le_total 0 (cval v (Chk.code (Nat.shiftRight c 2))) with h0 | h0
+          · exact .inl ⟨hT.push _ h0, hR⟩
+          · exact .inr (.inl ⟨hT.push_neg _ h0, hR⟩)
+        · exact .inr (.inr hs)
+      | 1 =>
+        obtain ⟨d, hd⟩ : ∃ d, d = Nat.shiftRight c 2 := ⟨_, rfl⟩
+        obtain ⟨b, hb⟩ : ∃ b, b = Chk.bits d := ⟨_, rfl⟩
+        obtain ⟨p, hp⟩ : ∃ p, p = Nat.sub (Nat.pow 2 17) (Nat.shiftLeft (Chk.fld d 28 b)
+          (Nat.sub 17 b)) := ⟨_, rfl⟩
+        obtain ⟨a, ha⟩ : ∃ a, a = Nat.shiftLeft (Chk.fld d (Nat.add 28 b) b) (Nat.sub 17 b) :=
+          ⟨_, rfl⟩
+        obtain ⟨md, hmd⟩ : ∃ md, md = Chk.modes (Nat.mod d 16) (Chk.fld d (Nat.add 28 (Nat.add b b)) 2) :=
+          ⟨_, rfl⟩
+        have hc : and (and (Chk.ruleOK T (Nat.mod d 16) p a (Chk.fr d b) (Chk.tak T d b (Chk.fr d b))
+              (Chk.tail d b)) (Chk.small 42 (Chk.ruleRow md (Nat.mod d 16) p a (Chk.fr d b)
+                (Chk.tak T d b (Chk.fr d b)))))
+            (Chk.chk cs (Stk.cons T n (Chk.pushR R m (Int.mul (Int.ofNat (Nat.pow 2 50))
+              (Chk.ruleRow md (Nat.mod d 16) p a (Chk.fr d b) (Chk.tak T d b (Chk.fr d b)))))
+              (Nat.succ m) s)) = true := by
+          subst hd hb hp ha hmd
+          unfold Chk.chk at hc ⊢
+          dsimp only at hc
+          rw [h4] at hc
+          exact hc
+        obtain ⟨h1, h2⟩ := Bool.and_eq_true_iff.mp hc
+        obtain ⟨h1, h3⟩ := Bool.and_eq_true_iff.mp h1
+        refine ih _ ?_ h2
+        rcases hs with ⟨hT, hR⟩ | hs
+        · have hb17 : b ≤ 17 := by
+            have : Chk.fld d 4 2 < 4 := Nat.mod_lt _ (by norm_num)
+            rw [hb]
+            change 8 + 3 * Chk.fld d 4 2 ≤ 17
+            omega
+          have ha17 : a ≤ 2 ^ 17 := by
+            have h5 : Chk.fld d (Nat.add 28 b) b < 2 ^ b := Nat.mod_lt _ (Nat.two_pow_pos b)
+            have h6 : a = Chk.fld d (Nat.add 28 b) b * 2 ^ (17 - b) := by
+              rw [ha]
+              exact Nat.shiftLeft_eq _ _
+            rw [h6]
+            calc Chk.fld d (Nat.add 28 b) b * 2 ^ (17 - b) ≤ 2 ^ b * 2 ^ (17 - b) :=
+                  Nat.mul_le_mul_right _ h5.le
+              _ = 2 ^ 17 := by rw [← pow_add, Nat.add_sub_cancel' hb17]
+          have hp17 : p ≤ 2 ^ 17 := hp ▸ Nat.sub_le _ _
+          obtain ⟨x, hx, hN⟩ := rule_sound h hT md (Nat.mod d 16) hp17 ha17 (Chk.fr d b) 10
+            (Nat.shiftRight d (Chk.pex d b)) (Chk.tail d b) le_rfl (Chk.fld d 24 4)
+            (Nat.mod_lt _ (by norm_num)) h1
+          exact .inl ⟨hT, smul_push hv h.e0 hR hN (by norm_num) hx 50 42 rfl h3⟩
+        · exact .inr hs
+      | 2 =>
+        obtain ⟨d, hd⟩ : ∃ d, d = Nat.shiftRight c 2 := ⟨_, rfl⟩
+        have hc : and (and (Chk.rotOK T (Chk.fld d 0 8) (Chk.fld d 8 33) (Nat.shiftRight d 41))
+              (Chk.small 69 (Chk.rotRow (Chk.fld d 0 8))))
+            (Chk.chk cs (Stk.cons T n (Chk.pushR R m (Int.mul (Int.ofNat (Nat.pow 2 23))
+              (Chk.rotRow (Chk.fld d 0 8)))) (Nat.succ m) s)) = true := by
+          subst hd
+          unfold Chk.chk at hc ⊢
+          dsimp only at hc
+          rw [h4] at hc
+          exact hc
+        obtain ⟨h1, h2⟩ := Bool.and_eq_true_iff.mp hc
+        obtain ⟨h1, h3⟩ := Bool.and_eq_true_iff.mp h1
+        refine ih _ ?_ h2
+        rcases hs with ⟨hT, hR⟩ | hs
+        · obtain ⟨x, hx, hN⟩ := rot_sound h hT h1
+          exact .inl ⟨hT, smul_push hv h.e0 hR hN (by norm_num) hx 23 69 rfl h3⟩
+        · exact .inr hs
+      | k + 3 =>
+        have hc : and (Chk.leafOK T R (Nat.shiftRight c 2)) (Chk.chk cs s) = true := by
+          unfold Chk.chk at hc ⊢
+          dsimp only at hc
+          rw [h4] at hc
+          exact hc
+        obtain ⟨h1, h2⟩ := Bool.and_eq_true_iff.mp hc
+        rcases hs with ⟨hT, hR⟩ | hs
+        · exact leaf_sound hv h.e0 h.w1 hT hR h1
+        · exact ih _ hs h2
 
 /-- Appending forms which are nonnegative at `v` to the table of linear forms. -/
 private theorem pushes_sound (cs : List ℕ) : ∀ T n : ℕ, TabT v T n → (∀ c ∈ cs, 0 ≤ cval v c) →
@@ -122,15 +162,14 @@ private theorem pushes_sound (cs : List ℕ) : ∀ T n : ℕ, TabT v T n → (�
     rw [List.length_cons, Nat.add_comm cs.length, ← Nat.add_assoc]
     exact this
 
-end
-
 /-- No solution of the system satisfies the linear inequalities with the given codes. -/
 def Bad (path : List ℕ) : Prop :=
   ∀ v e, P2 (mass v) e → (∀ c ∈ path, 0 ≤ cval v c) → False
 
-theorem run_sound {path : List ℕ} {t : Tr} (h : Chk.run path t = true) : Bad path := by
+theorem run_sound {path cs : List ℕ} (h : Chk.run path cs = true) : Bad path := by
   intro v e hP hc
-  exact chk_sound hP t _ _ _ _ (pushes_sound path _ _ (root_T hP) hc) (root_R hP) h
+  refine chk_sound hP cs _ ?_ h
+  exact Or.inl ⟨pushes_sound path _ _ (root_T hP) hc, root_R hP⟩
 
 /-- `c'` is the code of the negative of the form with code `c`. -/
 def negCode (c c' : ℕ) : Bool :=

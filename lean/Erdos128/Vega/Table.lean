@@ -41,7 +41,7 @@ private theorem allR_eq : Chk.allR = ∑ p ∈ range 213, 2 ^ (96 * p) := by
 private theorem low_eq : Chk.low = ∑ p ∈ range 213, (2 ^ 46 - 1) * 2 ^ (96 * p) := by
   decide +kernel
 
-attribute [local irreducible] Chk.mskT Chk.mskR Chk.one Chk.allR Chk.low
+seal Chk.mskT Chk.mskR Chk.one Chk.allR Chk.low
 
 /-! ### Entries of a table with stride `s` -/
 
@@ -171,6 +171,67 @@ private theorem digs_shift_and (n : ℕ) : ∀ d : ℕ → ℕ, (∀ p, d p < 2 
       simp only [Nat.testBit_and, Nat.testBit_shiftRight] at this
       rw [ite_eq_right hi, ite_eq_right hi, ite_eq_right (by omega), ← this,
         Nat.add_sub_assoc (not_lt.1 hi)]
+
+/-- Keeping the lowest `b p` bits of the digit `p` of `G`. -/
+private theorem and_digs (n : ℕ) : ∀ (G : ℕ) (b : ℕ → ℕ), (∀ p, b p ≤ 96) →
+    G &&& digs (fun p => 2 ^ b p - 1) n = digs (fun p => G >>> (96 * p) % 2 ^ b p) n := by
+  induction n with
+  | zero => intro G b _; simp [digs]
+  | succ n ih =>
+    intro G b hb
+    have h0 : 2 ^ b 0 ≤ 2 ^ 96 := Nat.pow_le_pow_right two_pos (hb 0)
+    have hp := Nat.two_pow_pos (b 0)
+    refine Nat.eq_of_testBit_eq fun i => ?_
+    have h1 : (fun p => G >>> (96 * (p + 1)) % 2 ^ b (p + 1)) =
+        fun p => (G >>> 96) >>> (96 * p) % 2 ^ b (p + 1) := funext fun p => by
+      rw [← Nat.shiftRight_add, Nat.mul_succ, Nat.add_comm]
+    rw [digs_succ, digs_succ, h1, ← ih (G >>> 96) (fun p => b (p + 1)) fun p => hb _, mul_zero,
+      Nat.shiftRight_zero, Nat.testBit_and, Nat.testBit_two_pow_mul_add _ (by omega),
+      Nat.testBit_two_pow_mul_add _ ((Nat.mod_lt _ hp).trans_le h0)]
+    by_cases hi : i < 96
+    · rw [ite_eq_left hi, ite_eq_left hi, Nat.testBit_two_pow_sub_one, Nat.testBit_mod_two_pow,
+        Bool.and_comm]
+    · rw [ite_eq_right hi, ite_eq_right hi, Nat.testBit_and, Nat.testBit_shiftRight,
+        Nat.add_sub_of_le (not_lt.1 hi)]
+
+private theorem rul_inj : Function.Injective rul := by decide
+
+/-- the bits of the digits which `Chk.lform` keeps -/
+private def bit27 (p : ℕ) : ℕ := if p ∈ List.ofFn rul then 27 else 0
+
+unseal Chk.one in
+private theorem mask_eq :
+    Nat.mul (Nat.sub (Nat.pow 2 27) 1) Chk.one = digs (fun p => 2 ^ bit27 p - 1) 213 := by
+  decide +kernel
+
+/-- The forms whose squares the checker subtracts. -/
+theorem lform_lin (G : ℕ) : ∃ x, Lin v (2 ^ 26) (Chk.lform G) x := by
+  have h1 : ∀ i, bit27 (rul i) = 27 := by decide
+  have h2 : ∀ p, bit27 p ≤ 96 := fun p => by unfold bit27; split_ifs <;> norm_num
+  have h3 : digs (fun p => G >>> (96 * p) % 2 ^ bit27 p) 213 =
+      ∑ i, (G >>> (96 * rul i) % 2 ^ 27) * 2 ^ (96 * rul i) := by
+    have h4 : univ.image rul ⊆ range 213 := by decide
+    rw [digs, ← sum_subset h4 fun p _ hp => ?_, sum_image fun _ _ _ _ h => rul_inj h]
+    · exact sum_congr rfl fun i _ => by rw [h1]
+    · have : bit27 p = 0 := by
+        unfold bit27
+        refine ite_eq_right fun h => hp ?_
+        obtain ⟨i, rfl⟩ := (List.mem_ofFn' _ _).1 h
+        exact mem_image_of_mem _ (mem_univ i)
+      rw [this, pow_zero, Nat.mod_one, zero_mul]
+  refine ⟨_, fun i => ((G >>> (96 * rul i) % 2 ^ 27 : ℕ) : ℤ) - 2 ^ 26, fun i => ?_, ?_, rfl⟩
+  · dsimp only
+    have := Nat.mod_lt (G >>> (96 * rul i)) (Nat.two_pow_pos 27)
+    rw [abs_le]
+    constructor <;> omega
+  · have h5 : Nat.land G (Nat.mul (Nat.sub (Nat.pow 2 27) 1) Chk.one) =
+        ∑ i, (G >>> (96 * rul i) % 2 ^ 27) * 2 ^ (96 * rul i) := by
+      rw [mask_eq, ← h3]
+      exact and_digs 213 G bit27 h2
+    rw [Chk.lform, h5, Int.subNatNat_eq_coe, Nat.mul_eq, one_eq]
+    push_cast
+    rw [mul_sum, ← sum_sub_distrib]
+    exact sum_congr rfl fun i _ => (sub_mul _ _ _).symm
 
 private theorem entry_pushR {R m E : ℕ} (hR : R < 2 ^ (20448 * m)) (hE : E < 2 ^ 20448)
     (k : ℕ) :

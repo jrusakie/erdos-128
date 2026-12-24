@@ -6,7 +6,7 @@ authors:
   - family-names: "Rusakiewicz Serna"
     given-names: "Juan"
 repository-code: "https://github.com/jrusakie/erdos-128"
-date-released: 2026-12-23
+date-released: 2026-12-24
 references:
   - type: article
     title: "Sparse halves in graphs homomorphic to Vega graphs"

@@ -12,6 +12,8 @@ open Finset
 
 variable {v : Fin 13 → ℝ} {e : Fin 6 → ℝ}
 
+seal Chk.one Chk.allR Chk.tot
+
 /-- The common loop of `Chk.comb` and `Chk.rows`: if `A - E k` satisfies `Q b` for all `k`, where
 `Q B N` is closed under nonnegative combinations, then so does `Y * A - P` with the bound `Y * b`;
 each of the `n` remaining items adds less than `2 ^ w` to `Y`. -/
@@ -24,19 +26,19 @@ private theorem loop_sound {Q : ℤ → ℤ → Prop} (mono : ∀ {B C N}, Q B N
         (Nat.rec (motive := fun _ => Nat → Nat → Nat → Int)
           (fun _ P Y => Int.subNatNat (Nat.mul Y A) P)
           (fun _ ih c P Y => ih (Nat.shiftRight c s)
-            (Nat.add P (Nat.mul (Nat.mod (Nat.shiftRight c 8) (Nat.pow 2 w)) (E (Nat.mod c 256))))
-            (Nat.add Y (Nat.mod (Nat.shiftRight c 8) (Nat.pow 2 w)))) n c P Y) := by
+            (Nat.add P (Nat.mul (Nat.mod (Nat.shiftRight c 7) (Nat.pow 2 w)) (E (Nat.mod c 128))))
+            (Nat.add Y (Nat.mod (Nat.shiftRight c 7) (Nat.pow 2 w)))) n c P Y) := by
   induction n with
   | zero =>
     intro c P Y K hY h
     exact mono h (mul_le_mul_of_nonneg_right (by exact_mod_cast hY) hb)
   | succ n ih =>
     intro c P Y K hY h
-    have hy := (Nat.mod_lt (Nat.shiftRight c 8) (Nat.two_pow_pos w)).le
-    have h' := add h (smul (Nat.mod (Nat.shiftRight c 8) (Nat.pow 2 w)) (hE (Nat.mod c 256)))
+    have hy := (Nat.mod_lt (Nat.shiftRight c 7) (Nat.two_pow_pos w)).le
+    have h' := add h (smul (Nat.mod (Nat.shiftRight c 7) (Nat.pow 2 w)) (hE (Nat.mod c 128)))
     rw [show K + (n + 1) = K + 1 + n by omega]
     refine ih _ _ _ (K + 1) (by rw [add_mul, one_mul]; exact Nat.add_le_add hY hy) ?_
-    generalize Nat.mod (Nat.shiftRight c 8) (Nat.pow 2 w) = y at h' ⊢
+    generalize Nat.mod (Nat.shiftRight c 7) (Nat.pow 2 w) = y at h' ⊢
     convert h' using 1
     · rw [Nat.add_eq]; push_cast; ring
     · simp only [Int.subNatNat_eq_coe, Nat.add_eq, Nat.mul_eq]; push_cast; ring
@@ -47,109 +49,124 @@ theorem comb_sound {T n : ℕ} (h : TabT v T n) (w k c : ℕ) :
     (fun ⟨x, hx, h⟩ hB => ⟨x, hx, h.mono hB⟩)
     (fun ⟨x, hx, h⟩ ⟨y, hy, h'⟩ => ⟨x + y, add_nonneg hx hy, h.add h'⟩)
     (fun y _ _ ⟨x, hx, h⟩ => ⟨(y : ℤ) * x, by positivity, by simpa using h.smul (y : ℤ)⟩)
-    (b := 2048) (by norm_num) (Nat.mul 2048 Chk.one) (Chk.entry T) h.2 w (Nat.add 8 w) k c 0 0 0
+    (b := 2048) (by norm_num) (Nat.mul 2048 Chk.one) (Chk.entry T) h.2 w (Nat.add 7 w) k c 0 0 0
     (Nat.zero_le _) ⟨0, le_rfl, by simpa [Int.subNatNat_eq_coe] using Lin.zero⟩
   rw [Nat.zero_add] at this
   exact this
 
-theorem rows_sound {R m : ℕ} (h : TabR v e R m) {w : ℕ} (hw : w ≤ 43) (k c : ℕ) :
-    ∃ x, 0 ≤ x ∧ Quad v e (k * 2 ^ 85) (Chk.rows R w k c) x := by
+theorem rows_sound {R m : ℕ} (h : TabR v e R m) (w k c : ℕ) :
+    ∃ x, 0 ≤ x ∧ Quad v e (k * 2 ^ w * 2 ^ 42) (Chk.rows R w k c) x := by
   have := loop_sound (Q := fun B N => ∃ x, 0 ≤ x ∧ Quad v e B N x)
     (fun ⟨x, hx, h⟩ hB => ⟨x, hx, h.mono hB⟩)
     (fun ⟨x, hx, h⟩ ⟨y, hy, h'⟩ => ⟨x + y, add_nonneg hx hy, h.add h'⟩)
     (fun y _ _ ⟨x, hx, h⟩ => ⟨(y : ℤ) * x, by positivity, by simpa using h.smul (y : ℤ)⟩)
-    (b := 2 ^ 42) (by positivity) (Nat.mul (Nat.pow 2 42) Chk.allR) (Chk.entryR R) h.2 w (Nat.add 8 w) k c
+    (b := 2 ^ 42) (by positivity) (Nat.mul (Nat.pow 2 42) Chk.allR) (Chk.entryR R) h.2 w (Nat.add 7 w) k c
     0 0 0 (Nat.zero_le _) ⟨0, le_rfl, by simpa [Int.subNatNat_eq_coe] using Quad.zero⟩
-  obtain ⟨x, hx, h'⟩ := this
-  refine ⟨x, hx, h'.mono ?_⟩
-  rw [Nat.zero_add, mul_assoc, ← pow_add]
-  exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (by norm_num) (by omega)) (by positivity)
+  rw [Nat.zero_add] at this
+  exact this
 
-/-- The common loop of `Chk.groups` and `Chk.squares`: a sum of `n` terms with the bound `b`. -/
-private theorem sum_sound {b : ℤ} (f : ℕ → ℤ) (g : ℕ → ℕ)
-    (hf : ∀ c, ∃ x, 0 ≤ x ∧ Quad v e b (f c) x) (n : ℕ) :
-    ∀ (c : ℕ) (a B : ℤ), (∃ x, 0 ≤ x ∧ Quad v e B a x) → ∃ x, 0 ≤ x ∧ Quad v e (B + n * b)
+theorem groups_sound {T n : ℕ} (h : TabT v T n) (w k : ℕ) : ∀ (c : ℕ) (a B : ℤ),
+    (∃ x, 0 ≤ x ∧ Quad v e B a x) → ∃ x, 0 ≤ x ∧ Quad v e (B + k * (31 * 2 ^ w * 2 ^ 23))
       (Nat.rec (motive := fun _ => Nat → Int → Int) (fun _ a => a)
-        (fun _ ih c a => ih (g c) (Int.add a (f c))) n c a) x := by
-  induction n with
+        (fun _ ih c a => ih (Nat.shiftRight c (Nat.add 12 (Nat.mul (Nat.add 7 w) (Chk.fld c 7 5))))
+          (Int.add a (Int.mul (Chk.form T (Nat.mod c 128))
+            (Chk.comb T w (Chk.fld c 7 5) (Nat.shiftRight c 12))))) k c a) x := by
+  induction k with
   | zero => intro c a B h; simpa using h
-  | succ n ih =>
-    rintro c a B ⟨x, hx, h⟩
-    obtain ⟨y, hy, h'⟩ := hf c
-    have := ih (g c) (Int.add a (f c)) (B + b) ⟨x + y, add_nonneg hx hy, h.add h'⟩
-    rwa [show B + ((n + 1 : ℕ) : ℤ) * b = B + b + n * b by push_cast; ring]
+  | succ k ih =>
+    rintro c a B ⟨z, hz, ha⟩
+    obtain ⟨x, hx, h1⟩ := h.2 (Nat.mod c 128)
+    have hm : Chk.fld c 7 5 < 32 := Nat.mod_lt _ (by norm_num)
+    obtain ⟨y, hy, h2⟩ := comb_sound h w (Chk.fld c 7 5) (Nat.shiftRight c 12)
+    have h3 : Quad v e (31 * 2 ^ w * 2 ^ 23) _ _ := (h1.mul h2).mono (by
+      have hm' : (Chk.fld c 7 5 : ℤ) ≤ 31 := by omega
+      have := mul_le_mul_of_nonneg_right hm' (by positivity : (0 : ℤ) ≤ 2 ^ w * 2 ^ 23)
+      linarith)
+    have := ih (Nat.shiftRight c (Nat.add 12 (Nat.mul (Nat.add 7 w) (Chk.fld c 7 5)))) _
+      (B + 31 * 2 ^ w * 2 ^ 23) ⟨z + x * y, add_nonneg hz (mul_nonneg hx hy), ha.add h3⟩
+    rwa [show B + ((k + 1 : ℕ) : ℤ) * (31 * 2 ^ w * 2 ^ 23) =
+      B + 31 * 2 ^ w * 2 ^ 23 + k * (31 * 2 ^ w * 2 ^ 23) by push_cast; ring]
 
-theorem groups_sound {T n : ℕ} (h : TabT v T n) {w : ℕ} (hw : w ≤ 43) (k c : ℕ) :
-    ∃ x, 0 ≤ x ∧ Quad v e (k * 2 ^ 72) (Chk.groups T w k c) x := by
-  have hp : (2 : ℤ) ^ w ≤ 2 ^ 43 := pow_le_pow_right₀ (by norm_num) hw
-  have := sum_sound (v := v) (e := e) (b := 2 ^ 72)
-    (fun c => Int.mul (Chk.form T (Nat.mod c 256))
-      (Chk.comb T w (Nat.mod (Nat.shiftRight c 8) 64) (Nat.shiftRight c 14)))
-    (fun c => Nat.shiftRight c
-      (Nat.add 14 (Nat.mul (Nat.add 8 w) (Nat.mod (Nat.shiftRight c 8) 64))))
-    (fun c => ?_) k c (Int.ofNat 0) 0 ⟨0, le_rfl, Quad.zero⟩
-  · rw [zero_add] at this
-    exact this
-  · obtain ⟨x, hx, h1⟩ := h.2 (Nat.mod c 256)
-    have hm : Nat.mod (Nat.shiftRight c 8) 64 < 64 := Nat.mod_lt _ (by norm_num)
-    generalize Nat.mod (Nat.shiftRight c 8) 64 = m at hm
-    obtain ⟨y, hy, h2⟩ := comb_sound h w m (Nat.shiftRight c 14)
-    refine ⟨x * y, mul_nonneg hx hy, (h1.mul h2).mono ?_⟩
-    have hm' : (m : ℤ) ≤ 63 := by omega
-    nlinarith [mul_le_mul hm' hp (by positivity) (by norm_num)]
+/-- Each step of the elimination subtracts a square with a nonnegative factor. -/
+private theorem elim_sound (r : ℕ) {B N : ℤ} {x : ℝ} (h : Quad v e B N x) :
+    ∃ y ≤ x, Quad v e (B + 2 ^ 91) (Chk.elim r N) y := by
+  have e1 : ∃ u G : ℕ, u < 2 ^ 38 ∧ Chk.elim r N =
+      Int.sub N (Int.mul (Int.ofNat u) ((fun f => Int.mul f f) (Chk.lform G))) := by
+    unfold Chk.elim
+    exact ⟨_, _, Nat.mod_lt _ (Nat.two_pow_pos 38), rfl⟩
+  have key : ∀ u G : ℕ, u < 2 ^ 38 → ∃ y ≤ x, Quad v e (B + 2 ^ 91)
+      (Int.sub N (Int.mul (Int.ofNat u) ((fun f => Int.mul f f) (Chk.lform G)))) y := by
+    intro u G hu
+    obtain ⟨z, hz⟩ := lform_lin (v := v) G
+    have h1 : Quad v e (2 ^ 91) ((u : ℤ) * (Chk.lform G * Chk.lform G)) _ :=
+      ((hz.mul hz).smul (u : ℤ)).mono (by
+        have : (u : ℤ) ≤ 2 ^ 38 := by exact_mod_cast hu.le
+        rw [Nat.abs_cast]
+        linarith)
+    exact ⟨_, sub_le_self _ (mul_nonneg (by positivity) (mul_self_nonneg z)), h.sub h1⟩
+  obtain ⟨u, G, hu, h1⟩ := e1
+  rw [h1]
+  exact key u G hu
 
-/-- all coefficients of `Chk.one` are equal to one -/
-private theorem one_eq : Chk.one = ∑ i : Fin 13, 2 ^ (96 * rul i) := by
-  rw [Chk.one, expand_eq]
-  refine sum_congr rfl fun i _ => ?_
-  rw [show 8191 >>> (1 * (i : ℕ)) % 2 ^ 1 = 1 by revert i; decide, one_mul]
+seal Chk.elim
 
-/-- the linear form whose square is formed by `Chk.squares` -/
-private theorem square_lin (c : ℕ) :
-    ∃ x, Lin v 1024 (Int.subNatNat (Chk.expand 11 c) (Nat.mul 1024 Chk.one)) x := by
-  refine ⟨_, fun i => ((c >>> (11 * (i : ℕ)) % 2 ^ 11 : ℕ) : ℤ) - 1024, fun i => ?_, ?_, rfl⟩
-  · dsimp only
-    rw [abs_le]
-    omega
-  · rw [Int.subNatNat_eq_coe, Nat.mul_eq, one_eq, expand_eq]
-    push_cast
-    rw [mul_sum, ← sum_sub_distrib]
-    exact sum_congr rfl fun i _ => (sub_mul _ _ _).symm
+private theorem elims_cons (r : ℕ) (rs : List ℕ) (N : ℤ) :
+    Chk.elims (r :: rs) N = Chk.elims rs (Chk.elim r N) := by
+  unfold Chk.elims
+  generalize Chk.elim = f
+  cases N <;> rfl
 
-theorem squares_sound {w : ℕ} (hw : w ≤ 43) (k c : ℕ) :
-    ∃ x, 0 ≤ x ∧ Quad v e (k * 2 ^ 64) (Chk.squares w k c) x := by
-  have := sum_sound (v := v) (e := e) (b := 2 ^ 64)
-    (fun c => Int.mul (Int.ofNat (Nat.mod c (Nat.pow 2 w))) ((fun q => Int.mul q q)
-      (Int.subNatNat (Chk.expand 11 (Nat.shiftRight c w)) (Nat.mul 1024 Chk.one))))
-    (fun c => Nat.shiftRight c (Nat.add 143 w))
-    (fun c => ?_) k c (Int.ofNat 0) 0 ⟨0, le_rfl, Quad.zero⟩
-  · rw [zero_add] at this
-    exact this
-  · obtain ⟨x, h⟩ := square_lin (v := v) (Nat.shiftRight c w)
-    have hy : Nat.mod c (Nat.pow 2 w) < 2 ^ 43 :=
-      (Nat.mod_lt _ (Nat.two_pow_pos w)).trans_le (Nat.pow_le_pow_right (by norm_num) hw)
-    generalize Nat.mod c (Nat.pow 2 w) = y at hy
-    refine ⟨((y : ℤ) : ℝ) * (x * x), mul_nonneg (by positivity) (mul_self_nonneg x),
-      ((h.mul h).smul (y : ℤ)).mono ?_⟩
-    rw [Nat.abs_cast]
-    omega
+private theorem elims_sound (rs : List ℕ) : ∀ {B N : ℤ} {x : ℝ}, Quad v e B N x →
+    ∃ y ≤ x, Quad v e (B + rs.length * 2 ^ 91) (Chk.elims rs N) y := by
+  induction rs with
+  | nil =>
+    intro B N x h
+    refine ⟨x, le_rfl, ?_⟩
+    rw [List.length_nil, Nat.cast_zero, zero_mul, add_zero]
+    exact h
+  | cons r rs ih =>
+    intro B N x h
+    obtain ⟨y, hy, h1⟩ := elim_sound r h
+    obtain ⟨z, hz, h2⟩ := ih h1
+    refine ⟨z, hz.trans hy, ?_⟩
+    rw [elims_cons, List.length_cons, show B + ((rs.length + 1 : ℕ) : ℤ) * 2 ^ 91 =
+      B + 2 ^ 91 + rs.length * 2 ^ 91 by push_cast; ring]
+    exact h2
 
 theorem leaf_sound (hv : ∀ i, 0 ≤ v i) (he : ∀ t, 0 ≤ e t) (hs : ∑ i, mass v i = 1)
-    {T n R m : ℕ} (hT : TabT v T n) (hR : TabR v e R m) {g r q : ℕ}
-    (h : Chk.leafOK T R g r q = true) : False := by
+    {T n R m : ℕ} (hT : TabT v T n) (hR : TabR v e R m) {c : ℕ}
+    (h : Chk.leafOK T R c = true) : False := by
   obtain ⟨hw, h⟩ := Bool.and_eq_true_iff.mp h
-  obtain ⟨hg, hw⟩ := Bool.and_eq_true_iff.mp hw
-  obtain ⟨hr, hq⟩ := Bool.and_eq_true_iff.mp hw
-  have lt (a : ℕ) : Chk.num a < 64 := Nat.mod_lt _ (by norm_num)
-  obtain ⟨x, hx, h1⟩ := groups_sound (e := e) hT (Nat.le_of_ble_eq_true hg) (Chk.num g)
-    (Nat.shiftRight g 12)
-  obtain ⟨y, hy, h2⟩ := rows_sound hR (Nat.le_of_ble_eq_true hr) (Chk.num r) (Nat.shiftRight r 12)
-  obtain ⟨z, hz, h3⟩ := squares_sound (v := v) (e := e) (Nat.le_of_ble_eq_true hq) (Chk.num q)
-    (Nat.shiftRight q 12)
+  have hw : Chk.fld c 0 5 ≤ 30 := Nat.le_of_ble_eq_true hw
+  have lt (s : ℕ) : Chk.fld c s 5 < 32 := Nat.mod_lt _ (by norm_num)
+  have hr := lt 5
+  have hg := lt 10
+  generalize Chk.fld c 5 5 = k at h hr
+  generalize Chk.fld c 10 5 = l at h hg
+  generalize Chk.fld c 0 5 = w at h hw
+  obtain ⟨x, hx, h1⟩ := rows_sound hR w k (Nat.shiftRight c 15)
+  obtain ⟨y, hy, h2⟩ := groups_sound (e := e) hT w l
+    (Nat.shiftRight c (Nat.add 15 (Nat.mul (Nat.add 7 w) k))) (Int.ofNat 0) 0 ⟨0, le_rfl, Quad.zero⟩
   have h0 : Quad v e (2 * (2 * 2)) Chk.sq _ := Lin.tot.mul Lin.tot
-  have := Quad.nonneg hv he (h0.add (h1.add (h2.add h3))).neg
-    (by have := lt g; have := lt r; have := lt q; omega) h
-  rw [hs] at this
-  linarith
+  have h3 := ((h0.add (h1.add (h2.smul (2 ^ 22)))).neg).smul (2 ^ (30 - w))
+  obtain ⟨z, hz, h4⟩ := elims_sound [0, 192, 480, 2400, 3552, 4128, 5664, 6720, 8160, 8544,
+    9408, 9504, 10176] h3
+  have hp : (2 : ℤ) ^ (30 - w) * 2 ^ w = 2 ^ 30 := by rw [← pow_add, Nat.sub_add_cancel hw]
+  have hp1 : (1 : ℤ) ≤ 2 ^ (30 - w) := one_le_pow₀ (by norm_num)
+  have hp2 : (2 : ℤ) ^ (30 - w) ≤ 2 ^ 30 := pow_le_pow_right₀ (by norm_num) (Nat.sub_le _ _)
+  have h5 := Quad.nonneg hv he h4 ?_ h
+  · rw [hs] at hz
+    push_cast at hz
+    have h6 : (1 : ℝ) ≤ 2 ^ (30 - w) := one_le_pow₀ (by norm_num)
+    have h7 : (0 : ℝ) ≤ x + 2 ^ 22 * y := by positivity
+    nlinarith [mul_nonneg (zero_le_one.trans h6) h7]
+  · have hk : (k : ℤ) ≤ 31 := by omega
+    have hl : (l : ℤ) ≤ 31 := by omega
+    rw [abs_of_pos (by positivity), abs_of_pos (by positivity)]
+    calc (2 : ℤ) ^ (30 - w) * (2 * (2 * 2) + (k * 2 ^ w * 2 ^ 42 +
+          2 ^ 22 * (0 + l * (31 * 2 ^ w * 2 ^ 23)))) + ((13 : ℕ) : ℤ) * 2 ^ 91
+        = 8 * 2 ^ (30 - w) + 2 ^ (30 - w) * 2 ^ w * (k * 2 ^ 42 + 2 ^ 22 * (l * (31 * 2 ^ 23))) +
+          13 * 2 ^ 91 := by push_cast; ring
+      _ < 2 ^ 95 := by rw [hp]; linarith
 
 end Erdos128.Vega

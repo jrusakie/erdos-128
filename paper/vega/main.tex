@@ -29,9 +29,12 @@ Erd\H{o}s conjectured that every triangle-free graph on $n$ vertices contains a 
 $n^2/50$ edges. We prove this for all graphs that have a homomorphism to a Vega graph, without any assumption on the degrees. This answers
 a question of Bispo, Mendon\c ca and Mota. The proof is computer-assisted. We embed all Vega graphs in one infinite graph, cut its border
 into two halves, and reduce the problem to a system of inequalities in twenty real unknowns. One of these inequalities is proved by a
-rotation argument for halves that consist of consecutive vertices in a cyclic arrangement. A branch-and-bound
+rotation argument for halves that consist of the two centres of the Vega graph and of consecutive vertices in a cyclic arrangement of the other vertices. A branch-and-bound
 certificate shows that the system has no solution. The complete proof, including the verification of the certificate, has been
 formalised in Lean~4 with Mathlib and is checked by the kernel of Lean.
+With a structure theorem of \L uczak, Polcyn and Reiher it follows that in every counterexample to the conjecture one can choose six, nine or twelve
+vertices, not necessarily distinct, such that no vertex is adjacent to more than one third of them, counted with multiplicity. This consequence is not part of
+the formalisation.
 \end{abstract}
 
 \maketitle

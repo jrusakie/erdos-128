@@ -19,8 +19,8 @@ private theorem P2.v0 (h : P2 (mass v) e) (i : Fin 13) : 0 ≤ v i := by
 
 /-! ### The packed masses and the packed edge masses -/
 
-attribute [local irreducible] Chk.w0 Chk.w1 Chk.w2 Chk.w3 Chk.w4 Chk.w5 Chk.w6 Chk.w7 Chk.w8 Chk.w9
-  Chk.w10 Chk.w11 Chk.w12 Chk.w13 Chk.tot mass
+seal Chk.w0 Chk.w1 Chk.w2 Chk.w3 Chk.w4 Chk.w5 Chk.w6 Chk.w7 Chk.w8 Chk.w9 Chk.w10 Chk.w11 Chk.w12
+  Chk.w13 Chk.tot mass
 
 private theorem lw0 : Lin v 1 Chk.w0 (mass v 0) := Lin.pw 0
 private theorem lw1 : Lin v 1 Chk.w1 (mass v 1) := Lin.pw 1
@@ -37,14 +37,14 @@ private theorem lw11 : Lin v 1 Chk.w11 (mass v 11) := Lin.pw 11
 private theorem lw12 : Lin v 1 Chk.w12 (mass v 12) := Lin.pw 12
 private theorem lw13 : Lin v 1 Chk.w13 (mass v 13) := Lin.pw 13
 
-/-- The edge mass `e t` in the notation of the checker. -/
+/-- The edge mass `e t` as written in the checker. -/
 private theorem edge (t : Fin 6) (k : ℕ) (h : 96 * epos t = k) :
     Quad v e 1 (Int.ofNat (Nat.pow 2 k)) (e t) := by
   subst h
   have h : Int.ofNat (Nat.pow 2 (96 * epos t)) = 2 ^ (96 * epos t) := Nat.cast_pow 2 _
   exact h ▸ Quad.edge t
 
-/-- Multiples by natural numbers in the notation of the checker. -/
+/-- Multiples by natural numbers as written in the checker. -/
 private theorem nsmul {B N : ℤ} {x : ℝ} (k : ℕ) (h : Quad v e B N x) :
     Quad v e (k * B) (Int.mul (Int.ofNat k) N) (k * x) := by
   simpa using h.smul k
@@ -58,7 +58,6 @@ private theorem K0_eq (m : Fin 14 → ℝ) : K0 m =
   simp only [K0, known, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
   ring
 
-set_option exponentiation.threshold 1100 in
 private theorem qee : Quad v e 6 Chk.ee (∑ t, e t) := by
   have h := (edge (v := v) (e := e) 0 96 rfl).add <| (edge 1 288 rfl).add <|
     (edge 2 576 rfl).add <| (edge 3 768 rfl).add <| (edge 4 864 rfl).add <| edge 5 1056 rfl
@@ -135,11 +134,15 @@ theorem rot_sound (h : P2 (mass v) e) {T n : ℕ} (hT : TabT v T n) {l K c : ℕ
     (hc : Chk.rotOK T l K c = true) : ∃ x, 0 ≤ x ∧ Quad v e (2 ^ 92) (Chk.rotRow l) x := by
   simp only [Chk.rotOK, Bool.and_eq_true, Nat.ble_eq] at hc
   obtain ⟨⟨⟨hl, hl'⟩, hw⟩, ⟨hK, hK'⟩, hc⟩ := hc
-  obtain ⟨y, hy, hq⟩ := groups_sound (e := e) hT hw (Chk.num c) (Nat.shiftRight c 12)
+  obtain ⟨y, hy, hq⟩ := groups_sound (e := e) hT (Chk.wid c) (Chk.num c) (Nat.shiftRight c 12)
+    (Int.ofNat 0) 0 ⟨0, le_rfl, Quad.zero⟩
   have hk : Chk.num c ≤ 64 := (Nat.mod_lt c (by norm_num)).le
   replace hq := hq.mono (C := 2 ^ 78) (by
-    have : ((Chk.num c : ℕ) : ℤ) ≤ 64 := mod_cast hk
+    have h1 : (2 : ℤ) ^ Chk.wid c ≤ 2 ^ 43 := pow_le_pow_right₀ (by norm_num) hw
+    have h2 : ((Chk.num c : ℕ) : ℤ) ≤ 64 := mod_cast hk
+    have h3 := mul_le_mul h2 h1 (by positivity) (by norm_num)
     linarith)
+  change Quad v e _ (Chk.groups T (Chk.wid c) (Chk.num c) (Nat.shiftRight c 12)) y at hq
   generalize Chk.groups T (Chk.wid c) (Chk.num c) (Nat.shiftRight c 12) = G at hc hq
   -- the condition
   have h1 : Quad v e (2 ^ 25) (Chk.rotCond l) _ :=
@@ -226,7 +229,6 @@ private def coef (a : Fin 14 → ℤ) : Fin 13 → ℤ :=
   ![a 0 + a 5, a 1 + a 5, a 2 + a 5, a 3 - a 5, a 4 - a 5, a 6, a 7, a 8, a 9, a 10, a 11, a 12,
     a 13]
 
-set_option maxRecDepth 5000 in
 /-- Every root code is the code of one of the combinations `certs`. -/
 private theorem base_certs : ∀ c ∈ Chk.base, ∃ a ∈ certs, ∀ i : Fin 13,
     2048 - ((c >>> (12 * (i : ℕ)) % 4096 : ℕ) : ℤ) = coef a i := by
@@ -285,14 +287,20 @@ theorem root_T (h : P2 (mass v) e) : TabT v (Chk.pushes Chk.base 0 0) 41 := by
 /-- Appending nonnegative forms to the table of quadratic forms. -/
 private theorem pushesR_sound (hv : ∀ i, 0 ≤ v i) (he : ∀ t, 0 ≤ e t) (rs : List ℤ) :
     ∀ {R m : ℕ}, TabR v e R m → (∀ N ∈ rs, ∃ x, 0 ≤ x ∧ Quad v e (2 ^ 92) N x) →
-    TabR v e (Chk.pushesR rs R m) (m + rs.length) := by
+    (∀ N ∈ rs, Chk.small 68 N = true) → TabR v e (Chk.pushesR rs R m) (m + rs.length) := by
   induction rs with
-  | nil => exact fun h _ => h
+  | nil => exact fun h _ _ => h
   | cons N rs ih =>
-    intro R m h hN
+    intro R m h hN hs
     obtain ⟨x, hx, hq⟩ := hN N (by simp)
-    have := ih (h.push hv he hq hx) fun N' h' => hN N' (by simp [h'])
+    have hq := (nsmul (Nat.pow 2 24) (hq.small (by norm_num) (by norm_num) (hs N (by simp)))).mono
+      (C := 2 ^ 92) (by norm_num)
+    have := ih (h.push hv he hq (by positivity)) (fun N' h' => hN N' (by simp [h']))
+      fun N' h' => hs N' (by simp [h'])
     rwa [add_assoc, add_comm 1] at this
+
+private theorem baseRows_small : ∀ N ∈ Chk.baseRows, Chk.small 68 N = true := by
+  decide +kernel
 
 /-- A row of the root table: `k * N` for a nonnegative form `N`. -/
 private theorem row {B N : ℤ} {x : ℝ} (k : ℕ) (h : Quad v e B N x) (hx : 0 ≤ x)
@@ -354,11 +362,10 @@ private theorem last_ineq (h : P2 (mass v) e) :
     rw [h3] at h2
     nlinarith [sq_nonneg (mass v 12 + mass v 13 - 3 / 10)]
 
-set_option exponentiation.threshold 1100 in
 /-- The quadratic forms of the root table: bounds for the edge masses, Mantel's theorem, degrees,
 density and rotation. -/
 theorem root_R (h : P2 (mass v) e) : TabR v e (Chk.pushesR Chk.baseRows 0 0) 16 := by
-  refine pushesR_sound h.v0 h.e0 Chk.baseRows (TabR.zero h.v0 h.e0) ?_
+  refine pushesR_sound h.v0 h.e0 Chk.baseRows (TabR.zero h.v0 h.e0) ?_ baseRows_small
   have hs := h.w1
   refine List.forall_mem_cons.2 ⟨row_edge lw0 lw1 0 96 rfl (h.eU 0), ?_⟩
   refine List.forall_mem_cons.2 ⟨row_edge lw1 lw2 1 288 rfl (h.eU 1), ?_⟩

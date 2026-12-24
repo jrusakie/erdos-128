@@ -169,27 +169,42 @@ private theorem one_eq : ((Chk.one : ℕ) : ℤ) = ∑ i, 1 * 2 ^ (96 * rul i) :
   push_cast
   rfl
 
-/-- A form which passes the test `Chk.tight` has coefficients at most `2 ^ 40`. -/
-theorem Lin.tight (h : Lin v B N x) (hB : B ≤ 2 ^ 94) (hN : Chk.tight N = true) :
-    Lin v (2 ^ 40) N x := by
+/-- A form which passes the test `Chk.small k` has coefficients at most `2 ^ k`. -/
+theorem Quad.small (h : Quad v e B N x) (hB : B ≤ 2 ^ 94) {k : ℕ} (hk : k ≤ 93)
+    (hN : Chk.small k N = true) : Quad v e (2 ^ k) N x := by
   obtain ⟨c, hc, hn, hx⟩ := h
   obtain ⟨h1, h2⟩ := (Bool.and_eq_true _ _).mp hN
-  have hb : ∀ i, -2 ^ 94 ≤ c i ∧ c i ≤ 2 ^ 94 := fun i => abs_le.1 ((hc i).trans hB)
-  have e1 : Int.add (Int.ofNat (Nat.mul (Nat.pow 2 40) Chk.one)) N =
-      ∑ i, (2 ^ 40 + c i) * 2 ^ (96 * rul i) := by
-    change ((2 ^ 40 * Chk.one : ℕ) : ℤ) + N = _
-    rw [Nat.cast_mul, one_eq, hn, mul_sum, ← sum_add_distrib]
-    exact sum_congr rfl fun i _ => by push_cast; ring
-  have e2 : Int.sub (Int.ofNat (Nat.mul (Nat.pow 2 40) Chk.one)) N =
-      ∑ i, (2 ^ 40 - c i) * 2 ^ (96 * rul i) := by
-    change ((2 ^ 40 * Chk.one : ℕ) : ℤ) - N = _
-    rw [Nat.cast_mul, one_eq, hn, mul_sum, ← sum_sub_distrib]
-    exact sum_congr rfl fun i _ => by push_cast; ring
-  refine ⟨c, fun i => abs_le.2 ⟨?_, ?_⟩, hn, hx⟩
-  · have := lin_nonneg _ (fun i => abs_lt.2 (by have := hb i; constructor <;> linarith)) e1 h1 i
-    linarith
-  · have := lin_nonneg _ (fun i => abs_lt.2 (by have := hb i; constructor <;> linarith)) e2 h2 i
-    linarith
+  have hb : ∀ p, -2 ^ 94 ≤ c p ∧ c p ≤ 2 ^ 94 := fun p => abs_le.1 ((hc p).trans hB)
+  have hk0 : (0 : ℤ) ≤ 2 ^ k := by positivity
+  have hk1 : (2 : ℤ) ^ k ≤ 2 ^ 93 := pow_le_pow_right₀ (by norm_num) hk
+  have h2k : ((Nat.pow 2 k : ℕ) : ℤ) = 2 ^ k := Nat.cast_pow 2 k
+  have e1 : Int.add (Int.ofNat (Nat.mul (Nat.pow 2 k) Chk.allR)) N =
+      ∑ p ∈ range 213, (2 ^ k + c p) * 2 ^ (96 * p) := by
+    change ((Nat.pow 2 k * Chk.allR : ℕ) : ℤ) + N = _
+    rw [Nat.cast_mul, h2k, allR_eq, hn]
+    push_cast
+    rw [mul_sum, ← sum_add_distrib]
+    exact sum_congr rfl fun p _ => (add_mul _ _ _).symm
+  have e2 : Int.sub (Int.ofNat (Nat.mul (Nat.pow 2 k) Chk.allR)) N =
+      ∑ p ∈ range 213, (2 ^ k - c p) * 2 ^ (96 * p) := by
+    change ((Nat.pow 2 k * Chk.allR : ℕ) : ℤ) - N = _
+    rw [Nat.cast_mul, h2k, allR_eq, hn]
+    push_cast
+    rw [mul_sum, ← sum_sub_distrib]
+    exact sum_congr rfl fun p _ => (sub_mul _ _ _).symm
+  have a1 := coeff_nonneg (fun p => 2 ^ k + c p)
+    (fun p => abs_lt.2 (by have := hb p; constructor <;> linarith)) e1 h1
+  have a2 := coeff_nonneg (fun p => 2 ^ k - c p)
+    (fun p => abs_lt.2 (by have := hb p; constructor <;> linarith)) e2 h2
+  refine ⟨fun p => if p < 213 then c p else 0, fun p => ?_, ?_, ?_⟩
+  · dsimp only
+    split_ifs with hp
+    · exact abs_le.2 ⟨by linarith [a1 p hp], by linarith [a2 p hp]⟩
+    · rwa [abs_zero]
+  · rw [hn]
+    exact sum_congr rfl fun p hp => by dsimp only; rw [ite_eq_left (mem_range.1 hp)]
+  · rw [hx]
+    exact sum_congr rfl fun p hp => by dsimp only; rw [ite_eq_left (mem_range.1 hp)]
 
 theorem Lin.one : Lin v 1 (Chk.one : ℕ) (∑ i, v i) :=
   ⟨fun _ => 1, by simp, one_eq, by simp⟩
@@ -226,8 +241,7 @@ private theorem lin_w5 : Lin v 1 Chk.w5 (v 0 + v 1 + v 2 - v 3 - v 4) := by
   · simp [Fin.sum_univ_succ]
     ring
 
-attribute [local irreducible] Chk.w0 Chk.w1 Chk.w2 Chk.w3 Chk.w4 Chk.w5 Chk.w6 Chk.w7 Chk.w8 Chk.w9
-  Chk.w10 Chk.w11 Chk.w12 Chk.w13 Chk.one
+seal Chk.w0 Chk.w1 Chk.w2 Chk.w3 Chk.w4 Chk.w5 Chk.w6 Chk.w7 Chk.w8 Chk.w9 Chk.w10 Chk.w11 Chk.w12 Chk.w13 Chk.one
 
 theorem Lin.pw (i : Fin 14) : Lin v 1 (pw i) (mass v i) := by
   fin_cases i

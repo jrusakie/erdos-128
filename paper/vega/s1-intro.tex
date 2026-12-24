@@ -39,10 +39,48 @@ Let $G$ be a finite graph that has a homomorphism to a Vega graph, and let $\mu$
 $f$ satisfies $E(f)\le\frac1{50}$.
 \end{theorem}
 
+\subsection*{Consequences for a counterexample}
+The structure theorem also allows us to replace the homomorphism in Theorem~\ref{thm:main} by a condition on weighted degrees. We write $N(v)$ for the
+set of neighbours of $v$. The two corollaries of this subsection are not part of the Lean development, because they use the structure theorems
+of~\cite{BrandtThomasse} and~\cite{LPR}.
+
+% Not formalised in Lean.
+\begin{corollary}\label{cor:third}
+Let $G$ be a finite triangle-free graph. Suppose that there is a probability measure $w$ on $V(G)$ with $w(N(v))>\frac13$ for every vertex $v$. Then every
+graph that has a homomorphism to $G$ has a sparse half.
+\end{corollary}
+
+\begin{proof}
+Let $N$ be a large integer, and let $G^*$ be the blow-up of $G$ in which the class of $v$ has $\lceil Nw(v)\rceil+1$ vertices. If $N$ is large enough, the minimum
+degree of $G^*$ is greater than $\frac13\lvert V(G^*)\rvert$. We add edges to $G^*$ until it is a maximal triangle-free graph. By the theorem of
+Brandt and Thomass\'e, the new graph is a blow-up of an Andr\'asfai graph or of a Vega graph, and so it has a homomorphism to a Vega graph. Since $G$ is a subgraph
+of it, $G$ also has a homomorphism to a Vega graph, and Theorem~\ref{thm:main} applies.
+\end{proof}
+
+If $w$ is the uniform measure, then the statement for the graph $G$ itself is the theorem of Bispo, Mendon\c ca and Mota. By the minimax theorem, applied to the adjacency matrix of $G$, a measure $w$ as in
+Corollary~\ref{cor:third} does not exist if and only if there is a probability measure $u$ on $V(G)$ with $u(N(v))\le\frac13$ for every vertex $v$. So
+every triangle-free graph without a sparse half has such a measure $u$. The stronger structure theorem of \L uczak, Polcyn and Reiher shows that $u$ can be
+chosen with a very small support.
+
+% Not formalised in Lean.
+\begin{corollary}\label{cor:twelve}
+Let $G$ be a triangle-free graph without a sparse half. Then there are $m\in\{2,3,4\}$ and vertices $x_1,\dots,x_{3m}$ of $G$, not necessarily
+distinct, such that every vertex of $G$ is adjacent to $x_i$ for at most $m$ of the indices $i$.
+\end{corollary}
+
+\begin{proof}
+We add edges to $G$ until we get a maximal triangle-free graph $G'$ on the same vertices. It has no sparse half. So by Theorem~\ref{thm:main} it is
+not a blow-up of an Andr\'asfai graph or of a Vega graph. Then~\cite[Theorem~1.2]{LPR} gives $m\in\{1,2,3,4\}$ and vertices $x_1,\dots,x_{3m}$ such that
+every vertex is adjacent in $G'$ to $x_i$ for at most $m$ indices $i$. The case $m=1$ is not possible. Indeed, among three vertices of $G'$ there are always two that are equal
+or not adjacent, and these two have a common neighbour, because $G'$ is maximal triangle-free and has more than one vertex.
+\end{proof}
+
+In the Petersen graph, the six vertices of a hexagon have the property of Corollary~\ref{cor:twelve} with $m=2$.
+
 \subsection*{Earlier and parallel work}
-We compare the result with the literature that we know at the end of December 2026.
+We compare Theorem~\ref{thm:main} with the literature that we know at the end of December 2026.
 \begin{itemize}
-\item The four Vega graphs of index two have at most $13$ vertices. For graphs homomorphic to one of them the statement was proved before this
+\item The Vega graphs of index two (four variants, two of which are isomorphic) have at most $13$ vertices. For graphs homomorphic to one of them the statement was proved before this
 work, in Lean, by contributors of the project~\cite{OMA} (completed on 12~December 2026). The same project contains the statement of
 Theorem~\ref{thm:main} as an open step, and partial results for index three and larger. For graphs homomorphic to the Gr\"otzsch graph the statement also follows from
 the theorem of Reznikov~\cite{Reznikov} on graphs homomorphic to the Clebsch graph.

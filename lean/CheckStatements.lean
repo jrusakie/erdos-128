@@ -85,7 +85,7 @@ open Erdos128 Erdos128.WG
 #print axioms Erdos128.ineq_P3                         -- inequality (P3)
 #print axioms Erdos128.ineq_P4                         -- inequality (P4)
 
-/-! The paper on Vega graphs (`vega.pdf`).  The lemmas that are missing here are `private` in their files.  The
+/-! The paper on Vega graphs (`vega.pdf`).  Corollaries 1.3 and 1.4 are not formalised.  The lemmas that are missing here are `private` in their files.  The
 theorems below depend on them. -/
 
 #print axioms Erdos128.Vega.vega_sparse_half                -- Theorem 1.1

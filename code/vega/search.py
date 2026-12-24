@@ -1,10 +1,11 @@
-"""bb14: branch and bound for the system P2 in 13 variables (cx13).  Bounding in floating point; rules and leaf certificates are made exact (integers) at the leaves.
+"""Branch and bound for the system P2 in 13 variables (model.py).  Bounding in floating point; rules and leaf certificates are made exact (integers) at the leaves.
 Table of a node: rows of nd.F (integers): 0..40 fixed forms, 41.. path forms; all are >=0 on the node.
-LP relaxation in W=v v^T, e, t:  max t,  soft rows >= t: half rules A, ROWF, ROWX (and rotation rows if ROT=1);  hard rows >=0: products P, squares Q, U, T, D."""
+Environment: MUB (slack 2^-MUB of the halves on a node, default 17) and MARG (margin of the bound at a leaf, default 1.2e-5); repair.py changes both.
+LP relaxation in W=v v^T, e, t:  max t,  soft rows >= t: half rules A, ROWF, ROWX (and rotation rows);  hard rows >=0: products P, squares Q, U, T, D."""
 import sys,time,os,queue,pickle,math,numpy as np,highspy
 from fractions import Fraction
-from cx13 import *
-from pm import PM
+from model import *
+from halves import PM
 INF=highspy.kHighsInf;MS=highspy.HighsModelStatus
 E_=lambda k,d:type(d)(os.environ.get(k,d))
 MU=2.**-E_('MUB',17);MU2=MU/4;VG=256;G2=1<<32;QS=50;DB=24;NB=62;YB=36;MB=40;CNT=31;MV=np.maximum(ONE,1).astype(float);UNITS=[c for c in range(NC) if c!=5]
@@ -49,7 +50,7 @@ def reduce(F,act,a):
 class ER:
     """ty 'A': L float 14x13, mode[t] (0: Phi_u Phi_v e_t, 1: m_u m_v + a_u a_v (e_t - w_u w_v), a_u w_u <= m_u), pl: the a_u, sm=(f,l) for the simple halves; ty 'R': rotation row with l/1000.
     fl: float row (length NV, then -1 for t); ex: exact data (or False if this failed); nid,m: node of creation and its table length"""
-    __slots__=('ty','L','ph','pl','mode','sm','fl','ex','nid','m','rid','l','act')
+    __slots__=('ty','L','ph','pl','mode','sm','fl','ex','nid','m','rid','l','act','lc')
 UUp=[prod(U[u],U[v]) for u,v in UN]
 def frow(L,ph,mode,pl):
     q=np.zeros(NQ);e=np.zeros(6);T=L.sum(0)
@@ -70,7 +71,7 @@ def ibareiss(M):
             if r!=c and M[r][c]!=0: f=M[r][c];M[r]=[x-f*y for x,y in zip(M[r],M[c])]
     return [M[r][k] for r in range(k)]
 mx0=lambda T:1/256.
-def nice(p,S,up):
+def nice(p,S):
     """values p' of S*p which are multiples of S/4096 and within 1e-6 of it"""
     k=round(p*4096);return [S*k//4096] if S%4096==0 and abs(k/4096.-p)<1e-6 and 0<k<=4096 else []
 def exactcomb(T,X,cs):
@@ -95,7 +96,7 @@ def exactcomb(T,X,cs):
     lam={k:int(q*D) for k,q in zip(K,s) if q}
     if min(D*(X[j]//g)-sum(l*int(T[k][j]) for k,l in lam.items()) for j in range(n))<0: return None
     h=math.gcd(D,g);return D//h,{k:l*(g//h) for k,l in lam.items()}
-def farkas(T,X,S,cs,force=False):
+def farkas(T,X,S,cs):
     """D, nu with D X - sum nu_k T_k >= 0 coefficientwise (X integer vector in units 1/S)"""
     X=[int(a) for a in X]
     if min(X)>=0: return 1,()
@@ -107,7 +108,7 @@ def farkas(T,X,S,cs,force=False):
         if min(r)>=0: return D,terms(l)
     z=exactcomb(T,X,cs)
     return None if z is None or z[0]>=1<<DB else (z[0],tuple(sorted(z[1].items())))
-def erow(S,M,Phi,mode,lo):
+def erow(M,Phi,mode,lo):
     M=[np.array([int(a) for a in m],object) for m in M];nz=[bool((m!=0).any()) for m in M];q=np.zeros(NQ,object);e=np.zeros(6,object)
     pr=lambda f,g:np.where(I==J,f[I]*g[J],f[I]*g[J]+f[J]*g[I])
     for i,j in KN:
@@ -136,8 +137,8 @@ def exactify(r,T):
             S=2*D0*q;lam=np.array([int(a_)//g*q for a_ in lam],object)   # sum lam T = S/2 X
         for i in range(NC):
             if i==l:
-                m=lam@To;assert all(2*int(a_)==S*int(b_) for a_,b_ in zip(m,X));done=False
-                for ph in (nice(r.ph[i],S,1)+[min(S,int(math.ceil(r.ph[i]*S))+1+d) for d in (0,S>>21,S>>17,S>>13)] if i<6 else [])+[S]:
+                m=lam@To;assert all(2*int(a_)==S*int(b_) for a_,b_ in zip(m,X))
+                for ph in (nice(r.ph[i],S)+[min(S,int(math.ceil(r.ph[i]*S))+1+d) for d in (0,S>>21,S>>17,S>>13)] if i<6 else [])+[S]:
                     c=farkas(T,[ph*int(U[i][j])-int(m[j]) for j in range(n)],S,cs)
                     if c is not None: break
                 if c is None: return 'simple: upper'
@@ -174,24 +175,25 @@ def exactify(r,T):
         if any(r.mode[t] and i in UN[t] for t in range(6)) and Ph[i]>0:
             if cl[i][1] is None: a=Ph[i]
             elif r.pl[i]>1e-6:
-                for a in nice(r.pl[i],S,0)+[int(math.floor(r.pl[i]*S))-1-d for d in (0,S>>21,S>>17,S>>13,S>>10)]:
+                for a in nice(r.pl[i],S)+[int(math.floor(r.pl[i]*S))-1-d for d in (0,S>>21,S>>17,S>>13,S>>10)]:
                     if a<=0: a=0;break
                     c=farkas(T,[int(x)-a*int(y) for x,y in zip(M[i],U[i])],S,cs)
                     if c is not None and not any(v>=1<<NB for k,v in c[1]): break
                     a=0;c=(1,())
         lo.append((a,)+tuple(c))
-    return S,tuple(cl),tuple(lo),tau,erow(S,M,Ph,r.mode,lo)
+    return S,tuple(cl),tuple(lo),tau,erow(M,Ph,r.mode,lo)
 class Rule:
     """robust affine rules by Frank-Wolfe on  min cost(L)  s.t.  0 <= L_i <= ph_i U_i on the node (margin MU), sum L_i >= 1/2"""
-    def __init__(o,F,wmin):
-        G=np.vstack([U.astype(float),F]);k=o.k=len(G);o.G=G;o.ad=ad=[i for i in range(NC) if wmin[i]>8*MU];o.co=co=[i for i in range(NC) if i not in ad];na=o.na=len(ad);m=o.m=2*k;ld=o.ld=[(a,i) for a,i in enumerate(ad) if i<6];nl=len(ld);b0=o.b0=na*m+NC+k
+    def __init__(o,F,wmin,only=None):
+        G=np.vstack([U.astype(float),F]);k=o.k=len(G);o.G=G;o.ad=ad=[i for i in range(NC) if wmin[i]>8*MU and (only is None or i in only)];o.co=co=[i for i in range(NC) if i not in ad];na=o.na=len(ad);m=o.m=2*k;ld=o.ld=[(a,i) for a,i in enumerate(ad) if i<6];nl=len(ld);b0=o.b0=na*m+NC+k
         nv=o.nv=b0+nl*(1+k);A_=np.zeros((n*na+n+n*nl,nv));rhs=np.zeros(n*na+n+n*nl);lo=np.zeros(nv);up=np.full(nv,INF);up[na*m:na*m+NC]=1;A_[na*n:na*n+n,na*m+NC:b0]=-G.T;up[b0:b0+nl]=1
         for j,(a,i) in enumerate(ld): r=slice(na*n+n+j*n,na*n+2*n+j*n);A_[r,a*m:a*m+k]=G.T;A_[r,b0+j]=-U[i];A_[r,b0+nl+j*k:b0+nl+j*k+k]=-G.T
         for a,i in enumerate(ad):
             r=slice(a*n,a*n+n);A_[r,a*m:a*m+k]=G.T;A_[r,a*m+k:a*m+m]=G.T;A_[r,na*m+i]=-U[i];rhs[r]=-MU*MV;A_[na*n:na*n+n,a*m:a*m+k]=G.T
             if i>=6: lo[na*m+i]=1
         for i in co: A_[na*n:na*n+n,na*m+i]=U[i]
-        rhs[na*n:na*n+n]=.5*ONE+MU2*MV;h=o.h=newh();h.addCols(nv,np.zeros(nv),lo,up,0,np.zeros(nv+1,np.int32),NOI,NOF);a,b,d,e=csr(A_);h.addRows(len(A_),rhs,rhs,a,b,d,e);o.ix=np.arange(nv,dtype=np.int32)
+        rhs[na*n:na*n+n]=.5*ONE+MU2*MV
+        h=o.h=newh();h.addCols(nv,np.zeros(nv),lo,up,0,np.zeros(nv+1,np.int32),NOI,NOF);a,b,d,e=csr(A_);h.addRows(len(A_),rhs,rhs,a,b,d,e);o.ix=np.arange(nv,dtype=np.int32)
     def lp(o,g,gp,gl):
         c=np.zeros(o.nv);k,m,na=o.k,o.m,o.na
         for a,i in enumerate(o.ad): c[a*m:a*m+k]=o.G@g[i];c[na*m+i]=gp[i]
@@ -257,7 +259,7 @@ def pcoef(E):
     return l if l>100 else None
 class Solver:
     def __init__(o,log=None,procid=0):
-        o.nv=E_('NV',3);o.nh=E_('NH',6);o.nst=E_('NST',3);o.nth=E_('NTH',4);o.pool=E_('POOL',60);o.marg=E_('MARG',8e-6);o.useR=E_('ROT',1);o.log=log;o.pm=PM(2,True);o.cnt=dict(lps=0,noopt=0,bad=0,rf=0,rk=0,lf=0,lk=0);o.nr=0;o.pid=procid;o.prof={};o.why={}
+        o.nv=4;o.nh=8;o.nst=3;o.nth=5;o.pool=60;o.marg=E_('MARG',1.2e-5);o.log=log;o.pm=PM(2,True);o.cnt=dict(lps=0,noopt=0,bad=0,rf=0,rk=0,lf=0,lk=0);o.nr=0;o.pid=procid;o.prof={};o.why={}
         R=[np.r_[S2,0]]+[np.r_[r/65536.,-(k>=14)] for k,r in enumerate(BR)];o.base=(np.array(R,float),[1.]+[0.]*NBR,[1.]+[INF]*NBR,[('N',)]+[('B',k) for k in range(NBR)])
         for k,s in ((14,256*500.),(15,512*20.)): o.base[0][k+1][:-1]=BR[k]/s
     def new(o,r,nd): r.nid=nd.id;r.m=len(nd.F);r.ex=None;r.rid=(o.pid,o.nr);o.nr+=1;return r
@@ -273,7 +275,7 @@ class Solver:
                 if x is not None: pl[l]=max(0.,x[-1]-1e-7)
                 if any(l in p and f[p[0] if p[1]==l else p[1]] for p in UN): md.append(tuple(1 if l in p and f[p[0] if p[1]==l else p[1]] else 0 for p in UN))
         out=[]
-        for m in md: r=ER();r.ty='A';r.L=L;r.ph=ph;r.pl=pl;r.mode=m;r.sm=(f,l);r.l=None;r.fl=frow(L,ph,m,pl);out.append(o.new(r,nd))
+        for m in md: r=ER();r.ty='A';r.L=L;r.ph=ph;r.pl=pl;r.mode=m;r.sm=(f,l);r.l=None;r.lc=l;r.fl=frow(L,ph,m,pl);out.append(o.new(r,nd))
         return out
     def rot(o,nd,Fa):
         b=[-(lin(Fa,-q) or 0) for q in (U[12],U[13],XX,YY)];l=pcoef(max(0,b[0]*b[2]+b[1]*b[3]+b[0]*b[1])+4e-6)
@@ -286,12 +288,10 @@ class Solver:
             t0=time.time()
             if r.ty=='A': r.ex=exactify(r,nd.F)
             else:
-                k=1<<4;c=condR(r.l)
                 idx=set(r.act)|set(range(15));T=nd.F[:r.m];r.ex=exrot(r.l,T,idx)
             if r.ex is False: o.why['rot']=o.why.get('rot',0)+1;print('ROT',r.l,nd.id,flush=True)
             if isinstance(r.ex,str):
                 o.why[r.ex]=o.why.get(r.ex,0)+1;r.ex=False
-                if os.environ.get('DBG'): pickle.dump((r.ex,o.why,r.L,r.ph,r.mode,r.sm,nd.F[:r.m]),open('dbg_%d_%d.pkl'%(o.pid,r.rid[1]),'wb'));print('RULE',o.why,'simple',r.sm is not None,'m',r.m,flush=True)
             o.cnt['rf' if r.ex is False else 'rk']+=1;o.prof['ex']=o.prof.get('ex',0)+time.time()-t0
         return r.ex
     def leaf(o,nd):
@@ -302,13 +302,12 @@ class Solver:
         idx=set(nd.act)|set(UNITS)|{5,14};L=LeafLP(nd.F,idx,[r.ex[-1] for r in ok],[3. if r.nid!=nd.id else 6. for r in ok],QQ);z=L.solve();o.prof['leaf']=o.prof.get('leaf',0)+time.time()-t0
         if z is None:
             o.cnt['lf']+=1
-            if os.environ.get('DBG') and len(ok)==len(A_): pickle.dump((nd,idx,[r.ex[-1] for r in ok],QQ),open('dbgleaf_%d_%d.pkl'%(o.pid,o.cnt['lf']+o.nr*100),'wb'))
             return None
         o.cnt['lk']+=1;return [((t[0],ok[t[1]].rid) if t[0]=='A' else t,a) for t,a in z],[ok[t[1]] for t,a in z if t[0]=='A']
     def bound(o,nd,rounds=24,find=True):
         """returns ('ok',t,None) closed (nd.use set) | ('br',t,info) | ('bad',t,None)"""
         NN=NV+1;lp=LP(NN);lp.add(*o.base[:3],list(o.base[3]));Fa=sf(nd.F[nd.act]);UF=sf(nd.F);A_=np.array(nd.act);AR=nd.A=list(nd.A);inA=set();QQ=[np.asarray(q) for q in nd.Q];rl=None
-        if find and o.useR:
+        if find:
             r=o.rot(nd,Fa)
             if r is not None: AR=nd.A=[q for q in AR if q.ty!='R']+[r]
         def addA(ks):
@@ -334,12 +333,15 @@ class Solver:
             ev,Ue=np.linalg.eigh(W);C=[np.rint(Ue[:,i]*1000).astype(np.int64) for i in range(4) if ev[i]<-1e-6];C=[u for u in C if (u/1000.)@W@(u/1000.)<-5e-7]
             if C: addQ(C,len(QQ));QQ+=C;new+=len(C)
             if find and (r%2==0 or new==0):
-                t0=time.time();z=np.concatenate([w,np.minimum(e,[w[a]*w[b] for a,b in UN])]);b_,c,g_,(S,j,th_)=o.pm.full(z,tol=6e-3,pool=o.pool);cand=[];ad=0;sd=[]
+                t0=time.time()
+                if rl is None: rl={};wmn=[max(0.,lin(Fa,U[i]) or 0.) for i in range(NC)]
+                wmin_ok=lambda l:wmn[l]>8*MU
+                z=np.concatenate([w,np.minimum(e,[w[a]*w[b] for a,b in UN])]);b_,c,g_,(S,j,th_)=o.pm.full(z,tol=6e-3,pool=o.pool);cand=[];ad=0;sd=[]
                 for q in range(len(c)):
                     if c[q]>.02+t+2e-3 or len(cand)>=max(5,o.nh): break
                     f=(int(S[q])>>np.arange(NC))&1;l=int(j[q]);rr=ONE-2*(f@U);q2=2*U[l]-rr;m1=lin(Fa,rr);m2=lin(Fa,q2)
                     if m1 is None or m2 is None: return close(None)
-                    if len(sd)<o.nst: m0=f*w;m0[l]=th_[q]*w[l];sd.append(m0)
+                    if len(sd)<o.nst and wmin_ok(l): m0=f*w;m0[l]=th_[q]*w[l];sd.append((m0,l))
                     if m1>=-1e-10 and m2>=-1e-10:
                         if c[q]<.02+.8*t and ad<8:
                             for a in o.simple(nd,Fa,f,l):
@@ -350,14 +352,16 @@ class Solver:
                 o.prof['half']=o.prof.get('half',0)+time.time()-t0
                 if new==0 or afr<3 or r%3==0:
                     t0=time.time();afr+=1
-                    if rl is None: rl=Rule(Fa,[max(0.,lin(Fa,U[i]) or 0.) for i in range(NC)])
-                    y={lp.tags[i][1]:lp.y[i] for i in range(len(lp.y)) if lp.tags[i][0]=='A'};ac=sorted([k for k in inA if y.get(k,0)>1e-6 and AR[k].ty=='A'],key=lambda k:-y.get(k,0));sd+=[AR[k].L@v for k in ac[:3]];ks=[]
-                    for m0 in sd:
-                        res=rl.fw(W,e,w,v,m0)
+                    if rl is None: rl={};wmn=[max(0.,lin(Fa,U[i]) or 0.) for i in range(NC)]
+                    y={lp.tags[i][1]:lp.y[i] for i in range(len(lp.y)) if lp.tags[i][0]=='A'};ac=sorted([k for k in inA if y.get(k,0)>1e-6 and AR[k].ty=='A'],key=lambda k:-y.get(k,0));sd+=[(AR[k].L@v,AR[k].lc) for k in ac[:3]];ks=[]
+                    for m0,lc in sd:
+                        if lc is None or wmn[lc]<=8*MU: continue
+                        if lc not in rl: rl[lc]=Rule(Fa,wmn,(lc,))
+                        res=rl[lc].fw(W,e,w,v,m0)
                         if res is None: continue
                         q,L,ph,md,pl=res
                         if q-.02<t-1e-6:
-                            a=ER();a.ty='A';a.L=L;a.ph=ph;a.pl=pl;a.mode=tuple(md);a.sm=None;a.l=None;a.fl=frow(L,ph,md,pl);AR.append(o.new(a,nd));ks.append(len(AR)-1)
+                            a=ER();a.ty='A';a.L=L;a.ph=ph;a.pl=pl;a.mode=tuple(md);a.sm=None;a.l=None;a.lc=lc;a.fl=frow(L,ph,md,pl);AR.append(o.new(a,nd));ks.append(len(AR)-1)
                     addA(ks);new+=len(ks);o.prof['fw']=o.prof.get('fw',0)+time.time()-t0
             if new==0: break
             stall=stall+1 if last-t<max(1e-6,.004*t) else 0;last=t
